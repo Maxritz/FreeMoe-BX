@@ -11,14 +11,14 @@
 
 ## 1. Vision
 
-FreeMoe is a **self-contained model system**: weights + compute + memory + storage + knowledge + orchestration in one artifact. No external DB, no host tool execution at runtime, no company-branded base model. The final model is fully independent (no Llama/Qwen/DeepSeek/Unsloth names).
+FreeMoe is a **self-contained model system**: weights + compute + memory + storage + knowledge + orchestration in one artifact. No external DB, no host tool execution at runtime, no company-branded base model. The final model carries no third-party brand names anywhere — weights, runtime, docs, or training pipeline.
 
 ## 2. Roles
 
 | Role | Component | Description |
 |------|-----------|-------------|
 | Governor | Small standard GGUF (e.g., MiniCPM5-1B class) | Orchestrates tasks, calls allow-listed tools, proposes training jobs. Read-only. |
-| Target | Sparse MoE (DeepSeek-style) or dense model | Indexed by MoEFS, demand-paged, trainable/adaptable. |
+| Target | Sparse MoE (top-K routed experts) or dense model | Indexed by MoEFS, demand-paged, trainable/adaptable. |
 | Blob store | FreeMoe Blob (FMPB) | Native tensor storage with checksums, versioning, recovery. |
 | Training engine | Native C++ (tiny → transformer) | Gradients, Adam, checkpoint/resume. No PyTorch. |
 | MCP server | Later (after stable APIs) | Structured tool exposure. |

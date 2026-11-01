@@ -68,6 +68,10 @@ add_executable(moefs_gguf_test tests/unit/test_gguf.cpp)
 target_link_libraries(moefs_gguf_test moefs_core)
 add_test(NAME moefs_gguf_test COMMAND moefs_gguf_test)
 
+add_executable(moefs_adapter_test tests/unit/test_adapter.cpp)
+target_link_libraries(moefs_adapter_test moefs_core)
+add_test(NAME moefs_adapter_test COMMAND moefs_adapter_test)
+
 add_executable(moefs_sidecar_test tests/unit/test_sidecar.cpp)
 target_link_libraries(moefs_sidecar_test moefs_core)
 add_test(NAME moefs_sidecar_test COMMAND moefs_sidecar_test)

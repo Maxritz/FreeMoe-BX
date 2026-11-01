@@ -1,10 +1,10 @@
 # Tokenize a text file with gigatoken and write token IDs (uint32) for FreeMoe trainer.
-# Usage: python tokenize_gigatoken.py --model Qwen/Qwen2.5-0.5B --input data.txt --output tokens.bin
+# Usage: python tokenize_gigatoken.py --model <tokenizer-name-or-path> --input data.txt --output tokens.bin
 import argparse, struct, array
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
+    ap.add_argument("--model", required=True, help="tokenizer name or local path for the gigatoken library")
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
     args = ap.parse_args()

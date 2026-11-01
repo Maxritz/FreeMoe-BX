@@ -37,13 +37,14 @@ public:
     }
 };
 
-// Ingest adapter: recognizes arch tags as they appear verbatim in foreign
-// GGUF files (sparse-MoE file format identifiers). Used by the sidecar
-// indexer to map tensor names during source-file intake. Never surfaces in
-// FreeMoe identities, checkpoints, or inference paths.
+// Ingest adapter: generic catch-all for any external source archive that is
+// not native FreeMoe. Used by the sidecar indexer to map tensor names during
+// source-file intake (top-K routed sparse MoE or dense source models). Never
+// surfaces in FreeMoe identities, checkpoints, or inference paths; the
+// FreeMoe runtime only ever reports arch "freemoe".
 class ExternalSourceAdapter : public IModelFamilyAdapter {
 public:
-    bool CanHandle(const std::string& arch) const override { return arch == "qwen2moe" || arch == "qwen3moe" || arch == "deepseek"; }
+    bool CanHandle(const std::string& arch) const override { return !arch.empty() && arch != "freemoe"; }
     ModelIdentity ReadIdentity(const std::string& arch) const override {
         ModelIdentity id; id.architecture = arch; id.model_name = arch; id.revision = "v0"; return id;
     }
