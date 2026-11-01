@@ -14,7 +14,9 @@ int main(int argc, char** argv) {
         std::cerr << "usage: moefs-verify --model model.gguf --index model.moefs\n";
         return 1;
     }
-    bool ok = moefs::index::SidecarReader::verify(index, model);
+    std::string err;
+    bool ok = moefs::index::SidecarReader::verify(index, model, &err);
     std::cout << (ok ? "VERIFY OK" : "VERIFY FAIL") << "\n";
+    if (!ok && !err.empty()) std::cout << "reason: " << err << "\n";
     return ok ? 0 : 1;
 }

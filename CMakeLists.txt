@@ -91,3 +91,7 @@ add_test(NAME moefs_paged_moe_test COMMAND moefs_paged_moe_test)
 add_executable(moefs_quant_int8_test tests/unit/test_quant_int8.cpp)
 target_link_libraries(moefs_quant_int8_test moefs_core)
 add_test(NAME moefs_quant_int8_test COMMAND moefs_quant_int8_test)
+
+add_executable(moefs_sidecar_expert_test tests/unit/test_sidecar_expert.cpp)
+target_link_libraries(moefs_sidecar_expert_test moefs_core)
+add_test(NAME moefs_sidecar_expert_test COMMAND moefs_sidecar_expert_test)

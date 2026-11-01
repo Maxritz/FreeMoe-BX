@@ -3,6 +3,16 @@
 #include <iostream>
 #include <string>
 
+static const char* section_name(uint32_t type) {
+    switch (type) {
+        case moefs::index::SECTION_TENSOR_DIR: return "tensor_dir";
+        case moefs::index::SECTION_EXPERT_DIR: return "expert_dir";
+        case moefs::index::SECTION_CHUNK_DIR: return "chunk_dir";
+        case moefs::index::SECTION_STRING_TABLE: return "string_table";
+        default: return "unknown";
+    }
+}
+
 int main(int argc, char** argv) {
     std::string model, index;
     for (int i = 1; i < argc; i++) {
@@ -25,11 +35,39 @@ int main(int argc, char** argv) {
         std::cout << "] offset=" << t.offset << "\n";
     }
     if (!index.empty()) {
-        moefs::index::SidecarHeader h;
-        std::vector<moefs::index::SectionEntry> secs;
-        std::vector<moefs::index::TensorRecord> tens;
-        if (moefs::index::SidecarReader::read(index, h, secs, tens)) {
-            std::cout << "\nSidecar: sections=" << h.section_count << " source_size=" << h.source_size << "\n";
+        moefs::index::SidecarData data;
+        std::string err;
+        if (moefs::index::SidecarReader::read_full(index, data, &err)) {
+            std::cout << "\nSidecar: format=" << data.header.format_major << "." << data.header.format_minor
+                      << " file_bytes=" << data.header.file_bytes
+                      << " source_size=" << data.header.source_size << "\n";
+            std::cout << "Sections:\n";
+            for (auto& s : data.sections) {
+                std::cout << "  " << section_name(s.type) << " v" << s.version
+                          << " records=" << s.record_count
+                          << " bytes=" << s.length
+                          << " crc=0x" << std::hex << s.checksum << std::dec << "\n";
+            }
+            if (!data.experts.empty()) {
+                auto& ep = data.experts_prologue;
+                std::cout << "Expert map: layers=" << ep.num_layers
+                          << " experts=" << ep.num_experts
+                          << " top_k=" << (ep.top_k ? std::to_string(ep.top_k) : "unknown")
+                          << " records=" << data.experts.size() << "\n";
+                for (size_t i = 0; i < data.experts.size() && i < 8; i++) {
+                    auto& e = data.experts[i];
+                    std::cout << "  layer=" << e.layer_id << " expert=" << e.expert_id
+                              << " kind=" << (e.tensor_kind == 0 ? "gate" : e.tensor_kind == 1 ? "up" : "down")
+                              << " layout=" << (e.layout == 0 ? "own" : "merged-slice")
+                              << " parent=" << e.parent_tensor_id
+                              << " bytes=" << e.logical_bytes << "\n";
+                }
+                if (data.experts.size() > 8) std::cout << "  ...\n";
+            } else {
+                std::cout << "Expert map: none (no routed FFN expert tensors detected)\n";
+            }
+        } else {
+            std::cout << "\nSidecar parse failed: " << err << "\n";
         }
     }
     return 0;
