@@ -18,6 +18,7 @@ add_library(moefs_core STATIC
     src/storage/unbuffered_reader.cpp
     src/prefetch/prefetch.cpp
     src/moe/router.cpp
+    src/moe/moe_layer.cpp
 )
 target_include_directories(moefs_core PUBLIC include)
 
