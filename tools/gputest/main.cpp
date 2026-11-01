@@ -155,6 +155,32 @@ int main() {
         if (rmem) vkFreeMemory(dev, rmem, nullptr);
         um.Shutdown();
     }
+
+    // --- Residency budget + LRU eviction (on device) ---
+    if (alloc && types_ok) {
+        const int dlm = dev_local;
+        rm.SetBudget(2ull * 1024 * 1024);
+        auto b1 = rm.Allocate(1u << 20, (uint32_t)dlm);
+        bool b_ok = b1.has_value();
+        auto c1 = b_ok ? rm.Allocate(1u << 20, (uint32_t)dlm) : decltype(b1){};
+        auto st = rm.GetStats();
+        check(c1.has_value() && st.allocation_count == 2 && st.resident_bytes == 2ull * 1024 * 1024,
+              "budget 2MiB evicts oldest (A) on third allocate");
+        check(!rm.MarkUsed(alloc->allocation_id), "evicted A unknown to MarkUsed");
+        auto d1 = rm.Allocate(1u << 20, (uint32_t)dlm);
+        st = rm.GetStats();
+        check(d1.has_value() && st.allocation_count == 2, "next LRU victim is B");
+        check(rm.MarkUsed(c1->allocation_id), "C still resident and refreshable");
+        check(!rm.MarkUsed(b1->allocation_id), "evicted B unknown to MarkUsed");
+        auto huge = rm.Allocate(64ull * 1024 * 1024, (uint32_t)dlm);
+        check(!huge.has_value(), "oversized allocation refused under budget");
+        st = rm.GetStats();
+        check(st.evictions >= 2, "eviction counter accumulated");
+        rm.SetBudget(0);
+        auto free1 = rm.Allocate(4ull * 1024 * 1024, (uint32_t)dlm);
+        check(free1.has_value(), "unlimited budget accepts large allocation");
+        if (free1) rm.Free(free1->allocation_id);
+    }
     if (alloc) rm.Free(alloc->allocation_id);
     rm.Shutdown();
     vkDeviceWaitIdle(dev);

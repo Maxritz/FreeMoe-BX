@@ -56,6 +56,7 @@ bool AdaptiveCache::evict_one() {
     if (!found) return false;
     used_ -= entries_[victim].bytes;
     entries_.erase(victim);
+    evictions_++;
     return true;
 }
 

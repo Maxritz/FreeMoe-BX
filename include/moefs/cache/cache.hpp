@@ -33,10 +33,12 @@ public:
     std::optional<CacheEntry> find(uint64_t chunk_id) const;
     uint64_t used_bytes() const { return used_; }
     uint64_t budget() const { return budget_; }
+    uint64_t evictions() const { return evictions_; }
 private:
     uint64_t budget_;
     uint64_t used_ = 0;
     uint64_t tick_ = 0;
+    uint64_t evictions_ = 0;
     std::map<uint64_t, CacheEntry> entries_;
     double score(const CacheEntry& e) const;
 };

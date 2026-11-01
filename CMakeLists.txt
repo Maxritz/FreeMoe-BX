@@ -19,6 +19,8 @@ add_library(moefs_core STATIC
     src/prefetch/prefetch.cpp
     src/moe/router.cpp
     src/moe/moe_layer.cpp
+    src/moe/paged_moe.cpp
+    src/quant/q8.cpp
     src/gpu/vulkan_residency.cpp
     src/gpu/vulkan_upload.cpp
 )
@@ -62,6 +64,9 @@ target_link_libraries(moefs-train moefs_core)
 add_executable(moefs-train-transformer tools/train_transformer/main.cpp)
 target_link_libraries(moefs-train-transformer moefs_core)
 
+add_executable(moefs-page tools/page/main.cpp)
+target_link_libraries(moefs-page moefs_core)
+
 enable_testing()
 add_executable(moefs_cache_test tests/unit/test_cache.cpp)
 target_link_libraries(moefs_cache_test moefs_core)
@@ -78,3 +83,7 @@ add_test(NAME moefs_adapter_test COMMAND moefs_adapter_test)
 add_executable(moefs_sidecar_test tests/unit/test_sidecar.cpp)
 target_link_libraries(moefs_sidecar_test moefs_core)
 add_test(NAME moefs_sidecar_test COMMAND moefs_sidecar_test)
+
+add_executable(moefs_paged_moe_test tests/unit/test_paged_moe.cpp)
+target_link_libraries(moefs_paged_moe_test moefs_core)
+add_test(NAME moefs_paged_moe_test COMMAND moefs_paged_moe_test)

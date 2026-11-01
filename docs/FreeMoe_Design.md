@@ -27,7 +27,8 @@ Model budget: **~4 GB total** for the final FreeMoe model (§11).
 | Blob store (FMPB) | Future write-side format for checkpoints / export packaging | FUTURE — GATED (decided 2026-11-01, §10 D1) |
 | Training | Native C++ trainer, analytic backprop | IMPLEMENTED + VERIFIED (learning proven) |
 | Runtime I/O | Buffered + unbuffered overlapped reads; adaptive expert cache | IMPLEMENTED + TESTED |
-| GPU | Vulkan residency manager + staging-copy upload pipeline | IMPLEMENTED, DEVICE-VERIFIED (RX 9070 XT smoke test) |
+| GPU | Vulkan residency manager (budget + LRU eviction) + staging-copy upload pipeline | IMPLEMENTED, DEVICE-VERIFIED (RX 9070 XT) |
+| Sparse MoE execution | End-to-end demand-paged loop over Q8 expert blob | IMPLEMENTED + TESTED (GPU compute kernels pending) |
 | In-weights CPU | RISC-V control core + 4 matrix accelerators + DeltaNet unified state | DESIGN ONLY (§11) |
 | Knowledge store | Q8 DeltaNet-backed KV (~100 MB) | DESIGN ONLY |
 | Vision | Schema-level vision-encoder block + stub encoder | STUB IMPLEMENTED |
@@ -82,17 +83,24 @@ Evidence: `tests/unit/test_cache.cpp` (insert/pin/evict/budget behavior).
 - `VulkanResidencyManager` (`moefs/gpu/vulkan_residency.hpp`): `Init(device, phys)` → `Allocate(size, memory_type)` → `GpuAllocation{allocation_id, buffer, memory, offset, size}` → `Free(id)` → `GetStats()` → `Shutdown()`. Buffers via `vkCreateBuffer` + `vkAllocateMemory`. **Only allocate/free/stats exist — eviction and budget enforcement are future work** (do not claim otherwise).
 - `VulkanUploadManager` (`vulkan_upload.hpp`): staging-buffer copy path — create staging → map/memcpy → one-time command buffer `vkCmdCopyBuffer` → submit with fence → `IsComplete` poll / `Wait`. Tickets carry fence handles; id sequencing per upload.
 
-**On-device status (RX 9070 XT, 2026-11-01):** `moefs-gputest` (manual target, not in ctest) exercises both managers against the real driver: device enumeration (`AMD Radeon RX 9070 XT`, discrete), queue family with graphics|compute, memory types (`device-local=0, host-visible=1`), 1 MiB device-local allocate/free/stats round-trip, and a 256-byte staging-copy upload whose device-local readback matches byte-for-byte after fence `Wait`. **Only allocate/free/stats exist — eviction and budget enforcement remain future work** (do not claim otherwise).
-Known debt: upload tickets own their staging buffer/fence and there is no ticket API to release them — they persist until process exit; reusable-pool cleanup is queued with the budget/eviction pass.
+**On-device status (RX 9070 XT, 2026-11-01):** `moefs-gputest` (manual target, not in ctest) exercises residency and upload against the real driver: device enumeration, queue family, memory types (`device-local=0, host-visible=1`), 1 MiB allocate/free/stats round-trip, 256-byte staging-copy upload with byte-exact device readback after fence `Wait`, plus **budget enforcement with LRU eviction**: with a 2 MiB budget, the third 1 MiB allocate evicts the oldest allocation; `MarkUsed` refreshes recency; oversized allocations are refused; the eviction counter accumulates; budget 0 = unlimited.
+
+Known debt: upload tickets own their staging buffer/fence and there is no ticket API to release them — they persist until process exit; reusable-pool cleanup is queued with the device-side compute pass.
 
 ## 6. Sparse MoE execution
 
 - **Topology (design target):** per layer — router over experts (softmax over `router_w_` scores) → top-K selection → per-expert SwiGLU FFN (`gate ⊙ sigmoid(gate)·up → down`) → weighted combine with normalized top-K weights.
-- **Implementation v0** (`moefs/moe/router.hpp`, `moe_layer.hpp`): `TopKRouter::Route` (scores → top-K ids + normalized weights) and `MoELayer::forward` (router scores, top-K, expert FFN, combine) run one layer on a hidden vector. Expert weights are dense float for now; quantized expert blocks arrive with the paging loop.
+- **End-to-end paging loop — IMPLEMENTED** (`moefs/moe/paged_moe.hpp/.cpp`, tested):
+  - **Expert blob (`.xb1`, v1):** fixed-width header (`MOEFSXB1`, version, E/H/I, expert-dir offset, file bytes, header CRC32C) → expert directory (`{offset, bytes, CRC32C}` per gate/up/down) → payloads in row-wise Q8 (§4).
+  - **Loop per (layer, selected expert):** chunk id `(layer*E + expert)*3 + tensor` → `AdaptiveCache` hit or storage `ReadSync` → CRC32C verify → RAM insert under byte budget → optional VRAM publish (device-local alloc under residency budget, staging upload, `MarkUsed` on later hits).
+  - **Compute: quant GEMV** (`moefs/quant/q8.hpp`): fused row-wise Q8 dot products — `Σqⱼ·xⱼ × scale` — no fp32 materialization of experts; Expert FFN math identical to `MoELayer` (SwiGLU + weighted combine).
+  - **Discard rule:** a corrupted payload byte fails the layer (`false` return) — never a silent wrong-math path.
+  - **Evidence (tests/unit/test_paged_moe.cpp):** per-row Q8 error bound `|w−q·s| ≤ s/2` holds for every expert row; outputs identical under 64 MiB vs 200 B RAM budgets (paging correctness under constant eviction); warm rerun served fully from cache (`disk_bytes_read` unchanged, 6 hits); cold layer fetches exactly `top_k·3` tensors; buffered == unbuffered byte-for-byte; corrupted payload rejected.
+  - **Device demo (`moefs-page`):** 6 iterations × 2 layers with budgets (96 KB RAM / 256 KiB VRAM) intentionally below the top-K working set: 72 fetches → 2.4 MB read from an 807 KB blob (100 % streaming, 70 RAM evictions), VRAM capped at 235 KiB under budget, 39 device allocs / 32 LRU evictions on the RX 9070 XT.
 - **Adapters** (`moefs/model/adapter.hpp`): `FreeMoeAdapter` (native, `arch == "freemoe"`) and `ExternalSourceAdapter` (generic catch-all for any non-freemoe source archive, used only by the intake/indexer path). Identities stay disjoint; enforced by `tests/unit/test_adapter.cpp`.
 - **Prefetch** (`moefs/prefetch/prefetch.hpp`): `IExpertPrefetcher` interface v0; `HistoryPrefetcher` is a **placeholder** (`Predict` echoes the recent-experts window, `ObserveActual` no-op). Design rule for all prefetch/speculation: never change outputs — the native router is authoritative. A real predictor is gated work.
 
-**Not yet built (explicit):** end-to-end expert paging loop (router → sidecar chunk fetch → cache → Vulkan upload → GEMM), quantized expert GEMM, per-layer training of routed experts (tiny `MoEConfig{hidden, intermediate, num_experts, top_k}` exists for the layer only).
+**Not yet built (explicit):** GPU-side compute kernels (the paging loop computes on CPU from RAM state; VRAM currently holds resident quant chunks), pure-int8 GEMM (int8 activations + i32 accumulation; today's GEMV is int8-weights × fp32 activations), expert sections inside the real-GGUF sidecar (the `.xb1` blob is the synthetic producer path), per-layer training of routed experts.
 
 ## 7. Training
 
@@ -116,16 +124,17 @@ Known debt: upload tickets own their staging buffer/fence and there is no ticket
 ```powershell
 cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++
 cmake --build build
-ctest --test-dir build      # 4/4: cache, gguf, adapter, sidecar
+ctest --test-dir build      # 5/5: cache, gguf, adapter, sidecar, paged-moe
 ```
 
-Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`. Manual: `moefs-gputest` (on-device Vulkan smoke test, requires a discrete GPU).
+Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`, `moefs-page` (paged-MoE demo, deterministic blob). Manual: `moefs-gputest` (on-device Vulkan smoke test, requires a discrete GPU).
 Doxygen: `cmake --build build --target docs` (inputs: `include/`, `src/`).
 Vendored fork: `llama.cpp/` sibling — `LLM_ARCH_FREEMOE` registered; temporary graph bridge until the standalone FreeMoe model loader.
 
 ## 10. Design-change log (decisions, newest first)
 
-1. **2026-11-01 — On-device GPU validation (D8).** GPU host revealed: RX 9070 XT. New manual smoke target `moefs-gputest`; residency manager and upload pipeline verified on device (allocate/free/stats, staging-copy round-trip byte match); the "build-verified only" boundary is closed. Ticket-owned staging cleanup debt recorded.
+1. **2026-11-01 — Paged MoE loop + Q8 experts + VRAM budget/evict (D9).** End-to-end demand-paged MoE loop implemented and tested (`paged_moe` + `q8` + demo `moefs-page`); Vulkan residency gained byte-budget enforcement with LRU eviction, verified on device. Remain: GPU compute kernels, pure-int8 GEMM, expert dir in the real sidecar.
+2. **2026-11-01 — On-device GPU validation (D8).** GPU host revealed: RX 9070 XT. New manual smoke target `moefs-gputest`; residency manager and upload pipeline verified on device (allocate/free/stats, staging-copy round-trip byte match); the "build-verified only" boundary is closed. Ticket-owned staging cleanup debt recorded.
 2. **2026-11-01 — Blob store deferred (D1).** FMPB prototype reverted; storage today = read-only GGUF + sidecar. Blob store returns as a *gated future* format only for write-side checkpoint/export packaging. It is checkpoint infrastructure, not training.
 2. **2026-11-01 — Brand-free policy (D2).** Product arch = `freemoe` everywhere; adapter split into FreeMoeAdapter/ExternalSourceAdapter; tokenizer script has no default model. Foreign arch names appear only as raw file-format identifiers matched at intake.
 3. **2026-11-01 — Unbuffered bench truth (D3).** `moefs-bench --io unbuffered` wired to `UnbufferedOverlappedReader`; both modes now report actually-executed bytes.
@@ -162,9 +171,9 @@ Status: **design only.** Nothing here is implemented; no component may be claime
 | 5 | Tiny training + resume | **PASSED** | `moefs-train` learning + checkpoint/resume |
 | 6 | Governor + MCP | PENDING | design-only |
 | 7 | Transformer training | **PASSED** | loss 2.77→1.78 (200 steps), self_check PASS |
-| 8 | MoE + Vulkan | PARTIAL | MoE layer executes on float weights; **Vulkan residency + upload round-trip verified on RX 9070 XT** (`moefs-gputest`, 2026-11-01); expert paging loop + quantized GEMM missing |
+| 8 | MoE + Vulkan | PARTIAL | **Paging loop + Q8 expert GEMV end-to-end tested; VRAM budget+LRU eviction device-verified (RX 9070 XT)**; remaining: GPU compute kernels, pure-int8 GEMM, expert sections in real-GGUF sidecar |
 
-**Honest boundaries:** residency and upload managers are now device-verified (`moefs-gputest` on RX 9070 XT); still unverified-at-runtime: the end-to-end MoE paging loop, quantized expert GEMM (scalar+AVX `freemoe/math.hpp` exists, quantized path not started), and unbuffered-reader tail behavior on exotic filesystems. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
+**Honest boundaries:** residency, upload, budget and LRU eviction are device-verified (`moefs-gputest`); the paging loop is correctness-tested end-to-end including buffered/unbuffered equality and corrupt-payload rejection. Still not built: GPU compute kernels (matmuls run on CPU), pure-int8 GEMM (int8 weights today; int8 activations + i32 accumulation not started), expert sections inside the real-GGUF sidecar, and unbuffered-reader tail behavior on exotic filesystems. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
 
 ## 13. What happens next (pointer)
 

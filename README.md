@@ -43,6 +43,7 @@ ctest --test-dir build
 - `moefs-bench --model model.gguf [--io buffered]`
 - `moefs-train` (tiny linear model + checkpoint/resume)
 - `moefs-train-transformer` (tiny transformer + self-check)
+- `moefs-page` (end-to-end paged-MoE demo over a Q8 expert blob)
 - `moefs-shatest` (SHA-256 sanity check)
 
 ## Documentation
