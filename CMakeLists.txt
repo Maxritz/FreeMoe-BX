@@ -99,3 +99,7 @@ add_test(NAME moefs_sidecar_expert_test COMMAND moefs_sidecar_expert_test)
 add_executable(moefs_prefetch_test tests/unit/test_prefetch.cpp)
 target_link_libraries(moefs_prefetch_test moefs_core)
 add_test(NAME moefs_prefetch_test COMMAND moefs_prefetch_test)
+
+add_executable(moefs_paged_source_test tests/unit/test_paged_source.cpp)
+target_link_libraries(moefs_paged_source_test moefs_core)
+add_test(NAME moefs_paged_source_test COMMAND moefs_paged_source_test)

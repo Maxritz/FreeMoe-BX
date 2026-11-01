@@ -12,8 +12,9 @@ bool BufferedOverlappedReader::Open(const std::string& path) {
     int wlen = MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
     std::vector<wchar_t> wbuf(wlen);
     MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, wbuf.data(), wlen);
-    HANDLE h = CreateFileW(wbuf.data(), GENERIC_READ, FILE_SHARE_READ, nullptr,
-                          OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
+    HANDLE h = CreateFileW(wbuf.data(), GENERIC_READ,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                           OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
     if (h == INVALID_HANDLE_VALUE) return false;
     handle_ = h;
     HANDLE iocp = CreateIoCompletionPort(h, nullptr, 0, 0);

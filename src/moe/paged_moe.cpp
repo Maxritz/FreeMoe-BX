@@ -1,10 +1,12 @@
 #include "moefs/moe/paged_moe.hpp"
+#include "moefs/index/sidecar.hpp"
 #include "moefs/prefetch/prefetch.hpp"
 #include "moefs/quant/q8.hpp"
 #include "moefs/storage/unbuffered_reader.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <random>
 #include <string>
@@ -153,6 +155,119 @@ bool PagedMoERunner::Open(const std::string& blob_path, const std::string& io_mo
     return true;
 }
 
+bool PagedMoERunner::OpenSource(const std::string& source_gguf, const std::string& sidecar_path,
+                                const std::string& io_mode) {
+    Close();
+    if (io_mode == "unbuffered") {
+        reader_ = std::make_unique<storage::UnbufferedOverlappedReader>();
+    } else {
+        reader_ = std::make_unique<storage::BufferedOverlappedReader>();
+    }
+    if (!reader_->Open(source_gguf)) { std::fprintf(stderr, "[open-src] reader open failed\n"); reader_.reset(); return false; }
+
+    // Sidecar structural validation + source pairing (fingerprint + stored
+    // chunk checksums against the source bytes). Both are tool-tested paths.
+    index::SidecarData sd;
+    std::string err;
+    if (!index::SidecarReader::read_full(sidecar_path, sd, &err)) {
+        std::fprintf(stderr, "[open-src] sidecar invalid: %s\n", err.c_str()); Close(); return false;
+    }
+    if (sd.experts.empty()) { std::fprintf(stderr, "[open-src] sidecar has no expert dir\n"); Close(); return false; }
+    if (!index::SidecarReader::verify(sidecar_path, source_gguf.c_str(), &err)) {
+        std::fprintf(stderr, "[open-src] sidecar/source verification failed: %s\n", err.c_str()); Close(); return false;
+    }
+
+    // Prologue vs config.
+    const index::ExpertDirPrologue& ep = sd.experts_prologue;
+    if (ep.num_layers != (uint32_t)cfg_.layers || ep.num_experts != (uint32_t)cfg_.num_experts) {
+        std::fprintf(stderr, "[open-src] prologue mismatch: layers=%u experts=%u vs cfg %d/%d\n",
+                     ep.num_layers, ep.num_experts, cfg_.layers, cfg_.num_experts);
+        Close(); return false;
+    }
+    if (ep.top_k != 0 && ep.top_k != (uint32_t)cfg_.top_k) {
+        std::fprintf(stderr, "[open-src] prologue top_k=%u disagrees with cfg top_k=%d\n", ep.top_k, cfg_.top_k);
+        Close(); return false;
+    }
+
+    // One uniform, supported ggml dtype across every expert record (v1: F32).
+    uint32_t dtype = sd.experts[0].gguf_type;
+    for (const auto& e : sd.experts)
+        if (e.gguf_type != dtype) {
+            std::fprintf(stderr, "[open-src] mixed expert dtypes\n"); Close(); return false;
+        }
+    if (dtype != 0) {
+        std::fprintf(stderr, "[open-src] unsupported expert dtype %u (v1 supports ggml F32=0; other types need the dequant bridge)\n", dtype);
+        Close(); return false;
+    }
+
+    std::map<uint64_t, const index::TensorRecord*> tmap;
+    for (const auto& t : sd.tensors) tmap[t.tensor_id] = &t;
+    std::error_code fs_ec;
+    const uint64_t fsize = std::filesystem::file_size(source_gguf, fs_ec);
+    if (fs_ec) { std::fprintf(stderr, "[open-src] cannot size source\n"); Close(); return false; }
+
+    // Resolve every (layer, expert, kind) record to a source extent; validate
+    // dims against the config. layout 0: own expert tensor (offset 0 appended),
+    // layout 1: slice of a merged *_exps tensor at parent + byte_offset.
+    src_dir_.assign((size_t)cfg_.layers * cfg_.num_experts * 3, SourceSlice{});
+    for (const auto& e : sd.experts) {
+        const int layer = (int)e.layer_id, expert = (int)e.expert_id, kind = (int)e.tensor_kind;
+        if (layer >= cfg_.layers || expert >= cfg_.num_experts) {
+            std::fprintf(stderr, "[open-src] expert record out of cfg range: l=%d e=%d\n", layer, expert);
+            Close(); return false;
+        }
+        auto pit = tmap.find(e.parent_tensor_id);
+        if (pit == tmap.end()) { std::fprintf(stderr, "[open-src] parent tensor missing\n"); Close(); return false; }
+        const index::TensorRecord& par = *pit->second;
+        if (par.gguf_type != dtype) {
+            std::fprintf(stderr, "[open-src] parent dtype mismatch on '%s'\n", par.name.c_str()); Close(); return false;
+        }
+        const int rows = kind == 2 ? cfg_.hidden : cfg_.intermediate;
+        const int cols = kind == 2 ? cfg_.intermediate : cfg_.hidden;
+        if (e.layout == 1) {
+            if (par.rank != 3 || par.dims[0] != (uint64_t)cols || par.dims[1] != (uint64_t)rows ||
+                par.dims[2] != (uint64_t)cfg_.num_experts) {
+                std::fprintf(stderr, "[open-src] merged slice dims mismatch on '%s'\n", par.name.c_str()); Close(); return false;
+            }
+        } else {
+            if (par.rank != 2 || par.dims[0] != (uint64_t)cols || par.dims[1] != (uint64_t)rows) {
+                std::fprintf(stderr, "[open-src] expert tensor dims mismatch on '%s'\n", par.name.c_str()); Close(); return false;
+            }
+        }
+        if (e.logical_bytes != (uint64_t)rows * cols * 4) {
+            std::fprintf(stderr, "[open-src] slice byte size mismatch on '%s'\n", par.name.c_str()); Close(); return false;
+        }
+        const uint64_t off = par.source_offset + e.byte_offset;
+        if (off + e.logical_bytes > fsize) {
+            std::fprintf(stderr, "[open-src] slice out of source bounds on '%s'\n", par.name.c_str()); Close(); return false;
+        }
+        const size_t slot = (size_t)((uint64_t)(layer * cfg_.num_experts + expert) * 3 + kind);
+        if (src_dir_[slot].bytes != 0) {
+            std::fprintf(stderr, "[open-src] duplicate slice: l=%d e=%d k=%d\n", layer, expert, kind); Close(); return false;
+        }
+        src_dir_[slot].offset = off;
+        src_dir_[slot].bytes = e.logical_bytes;
+    }
+    for (const auto& s : src_dir_)
+        if (s.bytes == 0) { std::fprintf(stderr, "[open-src] expert dir incomplete\n"); Close(); return false; }
+
+    // Eager per-slice CRC anchors: one read+hash pass over the expert payloads.
+    // Later page-ins verify against these anchors (the sidecar stores checksums
+    // per parent tensor, not per merged-expert slice).
+    for (size_t i = 0; i < src_dir_.size(); i++) {
+        auto res = reader_->ReadSync({src_dir_[i].offset, src_dir_[i].bytes, i});
+        if (res.error_code != 0 || res.data.size() != src_dir_[i].bytes) {
+            std::fprintf(stderr, "[open-src] expert slice read failed at slot %zu\n", i); Close(); return false;
+        }
+        src_dir_[i].crc = common::crc32c(res.data.data(), res.data.size());
+    }
+
+    file_bytes_ = fsize;
+    source_mode_ = true;
+    if (!ram_) SetRamBudget(256ull * 1024 * 1024);
+    return true;
+}
+
 void PagedMoERunner::Close() {
     if (reader_) { reader_->Close(); reader_.reset(); }
     reader_raw_ = nullptr;
@@ -214,12 +329,35 @@ bool PagedMoERunner::fetch_chunk(int layer, int expert, int tensor, std::vector<
         if (ram_) stats_.ram_evictions = ram_->evictions();
         return true;
     }
+    if (source_mode_) {
+        const int rows = tensor == 2 ? cfg_.hidden : cfg_.intermediate;
+        const int cols = tensor == 2 ? cfg_.intermediate : cfg_.hidden;
+        const SourceSlice& s = src_dir_[(size_t)chunk_id];
+        auto res = reader_->ReadSync({s.offset, s.bytes, chunk_id});
+        if (res.error_code != 0 || res.data.size() != s.bytes) return false;
+        if (common::crc32c(res.data.data(), res.data.size()) != s.crc) return false;
+        stats_.disk_bytes_read += s.bytes;
+        stats_.chunk_fetches++;
+        last_fetch_raw_bytes_ = s.bytes;
+        // Working representation: the raw F32 slice row-wise quantized. RAM
+        // budget, GPU publish and prefetch all operate on the converted page.
+        std::vector<uint8_t> conv((size_t)rows * quant::row_bytes(cols));
+        quant::quantize_rowwise(reinterpret_cast<const float*>(res.data.data()), rows, cols, conv);
+        if (!ram_ || !ram_->insert(chunk_id, conv.size(), ram_gen_)) return false;
+        stats_.ram_evictions = ram_->evictions();
+        ram_pages_[chunk_id] = std::move(conv);
+        publish_to_gpu_if_enabled(chunk_id, ram_pages_[chunk_id]);
+        refresh_gpu_stats();
+        out_bytes = ram_pages_[chunk_id];
+        return true;
+    }
     const auto& d = dir_[(size_t)expert * 3 + tensor];
     auto res = reader_->ReadSync({d.offset, d.bytes, chunk_id});
     if (res.error_code != 0 || res.data.size() != d.bytes) return false;
     if (common::crc32c(res.data.data(), res.data.size()) != d.crc) return false;
     stats_.disk_bytes_read += d.bytes;
     stats_.chunk_fetches++;
+    last_fetch_raw_bytes_ = d.bytes;
     if (!ram_ || !ram_->insert(chunk_id, d.bytes, ram_gen_)) return false;
     stats_.ram_evictions = ram_->evictions();
     ram_pages_[chunk_id] = res.data;
@@ -363,7 +501,7 @@ void PagedMoERunner::run_prefetch(int layer, const std::vector<int>& selected) {
             std::vector<uint8_t> scratch; // bytes go into the RAM cache inside fetch_chunk
             if (fetch_chunk(layer, (int)e, t, scratch)) {
                 stats_.prefetch_fetches++;
-                stats_.prefetch_bytes_read += scratch.size();
+                stats_.prefetch_bytes_read += last_fetch_raw_bytes_;
             }
             // fetch failure (CRC/refusal) never fails the layer: hint only.
         }

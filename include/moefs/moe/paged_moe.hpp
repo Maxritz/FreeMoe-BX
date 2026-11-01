@@ -1,6 +1,8 @@
 /**
  * @file paged_moe.hpp
- * @brief End-to-end demand-paged sparse-MoE execution over a Q8 expert blob.
+ * @brief End-to-end demand-paged sparse-MoE execution over row-wise-Q8 expert
+ *        pages, sourced either from an .xb1 expert blob or from a GGUF through
+ *        its .moefs sidecar expert dir.
  *
  * Loop: softmax router -> top-K selection -> per- (layer, expert, tensor)
  * chunk: RAM cache hit/miss -> storage ReadSync -> CRC32C verify -> RAM cache
@@ -94,6 +96,16 @@ public:
 
     /// io_mode: "buffered" or "unbuffered" (both go through the same paging path).
     bool Open(const std::string& blob_path, const std::string& io_mode = "buffered");
+    /// Source mode: page expert weights straight out of a GGUF source through
+    /// its .moefs sidecar expert dir (per-expert tensors and merged *_exps
+    /// slices both supported). v1 requires the expert ggml dtype to be uniform
+    /// F32 (type 0); other dtypes fail the open with an explicit error. Opening
+    /// validates the sidecar end-to-end (structural CRCs, source fingerprint,
+    /// source-slice chunk checksums) and hashes every expert slice once to
+    /// build per-slice CRC anchors that verify each later page-in. Open cost:
+    /// one full source read (the verify pass holds the whole source in RAM).
+    bool OpenSource(const std::string& source_gguf, const std::string& sidecar_path,
+                    const std::string& io_mode = "buffered");
     void Close();
     void SetRamBudget(uint64_t bytes);
     /// Router weights row-major [layers][num_experts][hidden]; overrides the seeded default.
@@ -146,6 +158,11 @@ private:
     std::map<uint64_t, std::vector<uint8_t>> ram_pages_;
     uint64_t ram_gen_ = 1;
     std::vector<ExpertTensorDir> dir_;      // [E * 3] ordered (gate, up, down) per expert
+    // Source mode (.moefs expert dir consumed from a GGUF; v1 dtype F32 only)
+    struct SourceSlice { uint64_t offset = 0; uint64_t bytes = 0; uint32_t crc = 0; };
+    bool source_mode_ = false;
+    std::vector<SourceSlice> src_dir_;      // [((layer*E)+expert)*3 + tensor]
+    uint64_t last_fetch_raw_bytes_ = 0;     // raw on-disk bytes of the last successful fetch
     storage::IStorageReader* reader_raw_ = nullptr;
     std::unique_ptr<storage::IStorageReader> reader_;
     uint64_t file_bytes_ = 0;
