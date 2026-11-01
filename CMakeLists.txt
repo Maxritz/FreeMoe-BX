@@ -15,6 +15,9 @@ add_library(moefs_core STATIC
     src/freemoe/transformer_train.cpp
     src/freemoe/math.cpp
     src/freemoe/vision.cpp
+    src/storage/unbuffered_reader.cpp
+    src/prefetch/prefetch.cpp
+    src/moe/router.cpp
 )
 target_include_directories(moefs_core PUBLIC include)
 
