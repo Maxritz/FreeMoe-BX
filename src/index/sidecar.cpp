@@ -67,9 +67,8 @@ void SidecarWriter::write(const std::string& path, const gguf::GgufFile& gf, con
     SidecarHeader h;
     h.source_size = src_size;
     for (int i = 0; i < 32; i++) h.source_fingerprint[i] = sha.digest[i];
-    h.section_count = 1;
+    h.section_count = 2; // tensor dir + chunk dir
     h.header_bytes = HEADER_SIZE;
-    // directory starts after header
     h.directory_offset = HEADER_SIZE;
 
     // Compute directory size
@@ -123,8 +122,24 @@ void SidecarWriter::write(const std::string& path, const gguf::GgufFile& gf, con
         wr_u64(f, tr.chunk_count);
     }
     uint64_t sec_end = f.tellp();
-    // patch section length
-    // (length = sec_end - sec_start approx; skip for v0)
+
+    // Chunk directory section
+    wr_u32(f, SECTION_CHUNK_DIR);
+    wr_u32(f, 1);
+    wr_u64(f, sec_end);
+    wr_u64(f, 0); // length placeholder
+    wr_u64(f, records.size()); // one chunk per tensor
+    wr_u32(f, 0);
+    for (auto& tr : records) {
+        wr_u64(f, tr.tensor_id); // chunk_id = tensor_id for v0
+        wr_u64(f, tr.tensor_id); // parent_tensor_id
+        wr_u64(f, 0); // tensor_relative_offset
+        wr_u64(f, tr.source_offset);
+        wr_u64(f, tr.payload_length); // stored_bytes
+        wr_u64(f, tr.payload_length); // logical_bytes
+        wr_u32(f, 0); // checksum placeholder
+        wr_u32(f, 0); // flags
+    }
     f.flush();
 
     // patch header crc

@@ -39,6 +39,26 @@ struct TensorRecord {
     uint64_t chunk_count = 0;
 };
 
+struct ExpertRecord {
+    uint32_t layer_id = 0;
+    uint32_t expert_id = 0;
+    uint64_t first_tensor = 0;
+    uint32_t tensor_count = 0;
+    uint64_t logical_bytes = 0;
+    uint32_t flags = 0;
+};
+
+struct ChunkRecord {
+    uint64_t chunk_id = 0;
+    uint64_t parent_tensor_id = 0;
+    uint64_t tensor_relative_offset = 0;
+    uint64_t source_offset = 0;
+    uint64_t stored_bytes = 0;
+    uint64_t logical_bytes = 0;
+    uint32_t checksum = 0;
+    uint32_t flags = 0;
+};
+
 struct SidecarHeader {
     char magic[8] = {'M','O','E','F','S','I','D','X'};
     uint16_t format_major = 1;
