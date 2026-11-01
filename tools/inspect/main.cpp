@@ -26,7 +26,9 @@ int main(int argc, char** argv) {
     }
     if (!index.empty()) {
         moefs::index::SidecarHeader h;
-        if (moefs::index::SidecarReader::read(index, h)) {
+        std::vector<moefs::index::SectionEntry> secs;
+        std::vector<moefs::index::TensorRecord> tens;
+        if (moefs::index::SidecarReader::read(index, h, secs, tens)) {
             std::cout << "\nSidecar: sections=" << h.section_count << " source_size=" << h.source_size << "\n";
         }
     }
