@@ -1,0 +1,42 @@
+/**
+ * @file gemv_f32.comp
+ * @brief Device-agnostic (bare Vulkan 1.0) identity fp32 GEMV compute kernel.
+ *
+ * One invocation per output row; the row dot is a sequential fp32
+ * accumulation in the exact order a CPU reference loop would issue it.
+ * glslc does not contract `a*b + c` chains itself, but the driver is allowed
+ * to fuse FAdd/FMul into FMA when the SPIR-V lacks NoContraction decorations,
+ * so bitwise CPU parity is NOT an assertable invariant - moefs-compute pins
+ * an fp32 accumulation error bound instead (measured on-device: ~2 ULP of
+ * the largest output).
+ *
+ * Binding contract (fixed by VulkanComputePipeline):
+ *   set 0 binding 0 = in-x    (float x[cols])
+ *   set 0 binding 1 = in-w    (row-major float w[rows * cols])
+ *   set 0 binding 2 = out-y   (float y[rows])
+ * Push constants: { u32 rows; u32 cols; }
+ *
+ * The Q8 expert-FFN kernels must keep this same dispatch/aggregation shape;
+ * only the payload format and the per-term math change.
+ */
+#version 450
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) buffer Bx { float x[]; };
+layout(std430, binding = 1) buffer Bw { float w[]; };
+layout(std430, binding = 2) buffer By { float y[]; };
+
+layout(push_constant) uniform PConst {
+    uint rows;
+    uint cols;
+} pc;
+
+void main() {
+    const uint row = gl_GlobalInvocationID.x;
+    if (row >= pc.rows) return;
+    float acc = 0.0;
+    for (uint c = 0u; c < pc.cols; ++c) {
+        acc += w[row * pc.cols + c] * x[c];
+    }
+    y[row] = acc;
+}
