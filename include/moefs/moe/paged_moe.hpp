@@ -14,6 +14,7 @@
 #include "moefs/gpu/vulkan_residency.hpp"
 #include "moefs/gpu/vulkan_upload.hpp"
 #include "moefs/storage/storage_reader.hpp"
+#include "moefs/quant/q8.hpp"
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -28,6 +29,12 @@ struct PagedMoEConfig {
     int num_experts = 0;
     int top_k = 2;
     int layers = 1;
+};
+
+/// Expert-FFN compute path.
+enum class ComputeMode {
+    Fp32Dequant, ///< GEMV over Q8 rows vs fp32 activations (dot_row_lie, i.e. float math with dequant scales in the multiply).
+    Int8,        ///< pure int8: activations quantized per-vector; rows accumulate in int32; requant at boundaries.
 };
 
 // Expert blob layout v1 (fixed-width, little-endian):
@@ -83,6 +90,11 @@ public:
     void SetRamBudget(uint64_t bytes);
     /// Router weights row-major [layers][num_experts][hidden]; overrides the seeded default.
     void SetRouterWeights(const std::vector<float>& w);
+    /// Expert-FFN compute path selection (default Fp32Dequant).
+    void SetComputeMode(ComputeMode m) { compute_mode_ = m; }
+    ComputeMode compute_mode() const { return compute_mode_; }
+    /// fp32 scale of the last quantized expert-input vector (Int8 mode diagnostics).
+    float last_x_scale() const { return last_x_scale_; }
 
     /// x_in: [hidden] input; out: [hidden] combined top-K output for this layer.
     /// Returns false on data/CRC error; leaves out untouched.
@@ -126,6 +138,9 @@ private:
     gpu::IVulkanUploadManager* uploader_ = nullptr;
     uint32_t dev_local_mem_ = 0, host_visible_mem_ = 0;
     std::map<uint64_t, uint64_t> vram_alloc_for_chunk_;
+    // compute mode
+    ComputeMode compute_mode_ = ComputeMode::Fp32Dequant;
+    float last_x_scale_ = 0.f;
 };
 
 } } // namespaces

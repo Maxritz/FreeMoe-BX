@@ -93,14 +93,14 @@ Known debt: upload tickets own their staging buffer/fence and there is no ticket
 - **End-to-end paging loop — IMPLEMENTED** (`moefs/moe/paged_moe.hpp/.cpp`, tested):
   - **Expert blob (`.xb1`, v1):** fixed-width header (`MOEFSXB1`, version, E/H/I, expert-dir offset, file bytes, header CRC32C) → expert directory (`{offset, bytes, CRC32C}` per gate/up/down) → payloads in row-wise Q8 (§4).
   - **Loop per (layer, selected expert):** chunk id `(layer*E + expert)*3 + tensor` → `AdaptiveCache` hit or storage `ReadSync` → CRC32C verify → RAM insert under byte budget → optional VRAM publish (device-local alloc under residency budget, staging upload, `MarkUsed` on later hits).
-  - **Compute: quant GEMV** (`moefs/quant/q8.hpp`): fused row-wise Q8 dot products — `Σqⱼ·xⱼ × scale` — no fp32 materialization of experts; Expert FFN math identical to `MoELayer` (SwiGLU + weighted combine).
+  - **Compute APIs** (`moefs/quant/q8.hpp`): (a) fused `dot_row` Q8-vs-fp32 GEMV (no fp32 materialization), and (b) **pure int8 GEMV** — per-vector activation quantization (`absmax/127`), strict **int32 accumulation**, requant at each GEMV boundary (`Σq_w·q_x` in integer math, scales multiplied once at the end). Deterministic bound `|err| ≤ w_scale·x_scale·Σ|q_w|` is exact and asserted in tests. Expert FFN math identical in both modes (SwiGLU + weighted combine) with `ComputeMode::Fp32Dequant` / `Int8` selectable per runner.
   - **Discard rule:** a corrupted payload byte fails the layer (`false` return) — never a silent wrong-math path.
   - **Evidence (tests/unit/test_paged_moe.cpp):** per-row Q8 error bound `|w−q·s| ≤ s/2` holds for every expert row; outputs identical under 64 MiB vs 200 B RAM budgets (paging correctness under constant eviction); warm rerun served fully from cache (`disk_bytes_read` unchanged, 6 hits); cold layer fetches exactly `top_k·3` tensors; buffered == unbuffered byte-for-byte; corrupted payload rejected.
   - **Device demo (`moefs-page`):** 6 iterations × 2 layers with budgets (96 KB RAM / 256 KiB VRAM) intentionally below the top-K working set: 72 fetches → 2.4 MB read from an 807 KB blob (100 % streaming, 70 RAM evictions), VRAM capped at 235 KiB under budget, 39 device allocs / 32 LRU evictions on the RX 9070 XT.
 - **Adapters** (`moefs/model/adapter.hpp`): `FreeMoeAdapter` (native, `arch == "freemoe"`) and `ExternalSourceAdapter` (generic catch-all for any non-freemoe source archive, used only by the intake/indexer path). Identities stay disjoint; enforced by `tests/unit/test_adapter.cpp`.
 - **Prefetch** (`moefs/prefetch/prefetch.hpp`): `IExpertPrefetcher` interface v0; `HistoryPrefetcher` is a **placeholder** (`Predict` echoes the recent-experts window, `ObserveActual` no-op). Design rule for all prefetch/speculation: never change outputs — the native router is authoritative. A real predictor is gated work.
 
-**Not yet built (explicit):** GPU-side compute kernels (the paging loop computes on CPU from RAM state; VRAM currently holds resident quant chunks), pure-int8 GEMM (int8 activations + i32 accumulation; today's GEMV is int8-weights × fp32 activations), expert sections inside the real-GGUF sidecar (the `.xb1` blob is the synthetic producer path), per-layer training of routed experts.
+**Not yet built (explicit):** GPU-side compute kernels (the paging loop computes on CPU from RAM state; VRAM currently holds resident quant chunks), expert sections inside the real-GGUF sidecar (the `.xb1` blob is the synthetic producer path), per-layer training of routed experts.
 
 ## 7. Training
 
@@ -124,7 +124,7 @@ Known debt: upload tickets own their staging buffer/fence and there is no ticket
 ```powershell
 cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++
 cmake --build build
-ctest --test-dir build      # 5/5: cache, gguf, adapter, sidecar, paged-moe
+ctest --test-dir build      # 6/6: cache, gguf, adapter, sidecar, paged-moe, quant-int8
 ```
 
 Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`, `moefs-page` (paged-MoE demo, deterministic blob). Manual: `moefs-gputest` (on-device Vulkan smoke test, requires a discrete GPU).
@@ -133,7 +133,8 @@ Vendored fork: `llama.cpp/` sibling — `LLM_ARCH_FREEMOE` registered; temporary
 
 ## 10. Design-change log (decisions, newest first)
 
-1. **2026-11-01 — Paged MoE loop + Q8 experts + VRAM budget/evict (D9).** End-to-end demand-paged MoE loop implemented and tested (`paged_moe` + `q8` + demo `moefs-page`); Vulkan residency gained byte-budget enforcement with LRU eviction, verified on device. Remain: GPU compute kernels, pure-int8 GEMM, expert dir in the real sidecar.
+1. **2026-11-01 — Pure-int8 expert compute path (D10).** `q8.hpp` gained per-vector activation quantization (`quantize_vector_i8`) and strict-int32 GEMV (`gemv_i8_rowwise`: integer accumulation, scales applied once at the end) with the exact deterministic error bound `|err| ≤ w_scale·x_scale·Σ|q_w|`; `PagedMoERunner` gained `SetComputeMode(ComputeMode::{Fp32Dequant,Int8})` (default Fp32Dequant unchanged). Evidence: `moefs_quant_int8_test` — bound holds on random rows, one row re-checked against raw int32 accumulation, int8 runner bitwise-deterministic across rerun and 200 B eviction-pressure budget; suite now 6/6. Remain: GPU compute kernels, expert dir in the real sidecar.
+2. **2026-11-01 — Paged MoE loop + Q8 experts + VRAM budget/evict (D9).** End-to-end demand-paged MoE loop implemented and tested (`paged_moe` + `q8` + demo `moefs-page`); Vulkan residency gained byte-budget enforcement with LRU eviction, verified on device. Remain: GPU compute kernels, pure-int8 GEMM, expert dir in the real sidecar.
 2. **2026-11-01 — On-device GPU validation (D8).** GPU host revealed: RX 9070 XT. New manual smoke target `moefs-gputest`; residency manager and upload pipeline verified on device (allocate/free/stats, staging-copy round-trip byte match); the "build-verified only" boundary is closed. Ticket-owned staging cleanup debt recorded.
 2. **2026-11-01 — Blob store deferred (D1).** FMPB prototype reverted; storage today = read-only GGUF + sidecar. Blob store returns as a *gated future* format only for write-side checkpoint/export packaging. It is checkpoint infrastructure, not training.
 2. **2026-11-01 — Brand-free policy (D2).** Product arch = `freemoe` everywhere; adapter split into FreeMoeAdapter/ExternalSourceAdapter; tokenizer script has no default model. Foreign arch names appear only as raw file-format identifiers matched at intake.
@@ -171,10 +172,10 @@ Status: **design only.** Nothing here is implemented; no component may be claime
 | 5 | Tiny training + resume | **PASSED** | `moefs-train` learning + checkpoint/resume |
 | 6 | Governor + MCP | PENDING | design-only |
 | 7 | Transformer training | **PASSED** | loss 2.77→1.78 (200 steps), self_check PASS |
-| 8 | MoE + Vulkan | PARTIAL | **Paging loop + Q8 expert GEMV end-to-end tested; VRAM budget+LRU eviction device-verified (RX 9070 XT)**; remaining: GPU compute kernels, pure-int8 GEMM, expert sections in real-GGUF sidecar |
+| 8 | MoE + Vulkan | PARTIAL | **Paging loop + Q8 expert GEMV end-to-end tested (both compute modes: Fp32Dequant and pure int8 with exact error bound); VRAM budget+LRU eviction device-verified (RX 9070 XT)**; remaining: GPU compute kernels, expert sections in real-GGUF sidecar |
 
-**Honest boundaries:** residency, upload, budget and LRU eviction are device-verified (`moefs-gputest`); the paging loop is correctness-tested end-to-end including buffered/unbuffered equality and corrupt-payload rejection. Still not built: GPU compute kernels (matmuls run on CPU), pure-int8 GEMM (int8 weights today; int8 activations + i32 accumulation not started), expert sections inside the real-GGUF sidecar, and unbuffered-reader tail behavior on exotic filesystems. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
+**Honest boundaries:** residency, upload, budget and LRU eviction are device-verified (`moefs-gputest`); the paging loop is correctness-tested end-to-end including buffered/unbuffered equality and corrupt-payload rejection; the pure-int8 path (per-vector activation quant + int32 accumulation + requant boundaries) is verified by `moefs_quant_int8_test` against the exact bound `w_scale·x_scale·Σ|q_w|`. Still not built: GPU compute kernels (all matmuls run on CPU; int8 semantics those kernels must replicate are now pinned by the test), expert sections inside the real-GGUF sidecar, and unbuffered-reader tail behavior on exotic filesystems. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
 
 ## 13. What happens next (pointer)
 
-Build order lives in the master plan (`docs/FreeMoe_Final_Solution_and_Build_Plan.md` §9 gates). Immediate queue: end-to-end MoE paging loop; quantized expert GEMM; residence/budget enforcement in Vulkan; prefetch predictor; checkpoint/FMPB gate.
+Build order lives in the master plan (`docs/FreeMoe_Final_Solution_and_Build_Plan.md` §9 gates). Immediate queue: expert dir (`SECTION_EXPERT_DIR`) wired into the real sidecar writer/reader; prefetch predictor (real `HistoryPrefetcher` in the paging loop, output-invariant); GPU compute kernels (SPIR-V GEMV via glslc); staging-ticket cleanup API; checkpoint gate.

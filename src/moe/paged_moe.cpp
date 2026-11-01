@@ -264,26 +264,50 @@ bool PagedMoERunner::RunLayer(const std::vector<float>& x_in, int layer, std::ve
     }
 
     // Expert FFN over quant rows: h = silu(gate*x) * (up*x); y = down*h.
-    // Metrics count GEMV rows executed over packed Q8 data (what dequantize-
-    // materialization would have cost is 4x these bytes on disk).
+    // Two paths: Fp32Dequant (dot_row fused dequant) and Int8 (per-vector
+    // activation quant + int32 accumulation + requant at each GEMV boundary).
     out.assign(H, 0.f);
     std::vector<float> hvec(I);
     std::vector<float> yoe(H);
-    for (int k = 0; k < use_k; k++) {
-        const uint8_t* gate = chunks[(size_t)k * 3 + 0].data();
-        const uint8_t* up = chunks[(size_t)k * 3 + 1].data();
-        const uint8_t* down = chunks[(size_t)k * 3 + 2].data();
-        for (int i = 0; i < I; i++) {
-            float gi = quant::dot_row(gate + (size_t)i * quant::row_bytes(H), x_in.data(), H);
-            float ui = quant::dot_row(up + (size_t)i * quant::row_bytes(H), x_in.data(), H);
-            hvec[i] = (gi / (1.f + std::exp(-gi))) * ui;
+    if (compute_mode_ == ComputeMode::Int8) {
+        std::vector<int8_t> xq((size_t)H);
+        float xs = 0.f;
+        quant::quantize_vector_i8(x_in.data(), H, xq.data(), &xs);
+        last_x_scale_ = xs;
+        std::vector<int8_t> hxq((size_t)I);
+        for (int k = 0; k < use_k; k++) {
+            const uint8_t* gate = chunks[(size_t)k * 3 + 0].data();
+            const uint8_t* up = chunks[(size_t)k * 3 + 1].data();
+            const uint8_t* down = chunks[(size_t)k * 3 + 2].data();
+            std::vector<float> g(I), u(I);
+            quant::gemv_i8_rowwise(gate, I, H, xq.data(), xs, g.data());
+            quant::gemv_i8_rowwise(up, I, H, xq.data(), xs, u.data());
             stats_.quant_gemv_rows += 2;
-        }
-        for (int hh = 0; hh < H; hh++) {
-            yoe[hh] = quant::dot_row(down + (size_t)hh * quant::row_bytes(I), hvec.data(), I);
+            for (int i = 0; i < I; i++) {
+                hvec[i] = (g[i] / (1.f + std::exp(-g[i]))) * u[i];
+            }
+            quant::quantize_vector_i8(hvec.data(), I, hxq.data(), &last_x_scale_);
+            quant::gemv_i8_rowwise(down, H, I, hxq.data(), last_x_scale_, yoe.data());
             stats_.quant_gemv_rows++;
+            for (int hh = 0; hh < H; hh++) out[hh] += wsel[k] * yoe[hh];
         }
-        for (int hh = 0; hh < H; hh++) out[hh] += wsel[k] * yoe[hh];
+    } else {
+        for (int k = 0; k < use_k; k++) {
+            const uint8_t* gate = chunks[(size_t)k * 3 + 0].data();
+            const uint8_t* up = chunks[(size_t)k * 3 + 1].data();
+            const uint8_t* down = chunks[(size_t)k * 3 + 2].data();
+            for (int i = 0; i < I; i++) {
+                float gi = quant::dot_row(gate + (size_t)i * quant::row_bytes(H), x_in.data(), H);
+                float ui = quant::dot_row(up + (size_t)i * quant::row_bytes(H), x_in.data(), H);
+                hvec[i] = (gi / (1.f + std::exp(-gi))) * ui;
+                stats_.quant_gemv_rows += 2;
+            }
+            for (int hh = 0; hh < H; hh++) {
+                yoe[hh] = quant::dot_row(down + (size_t)hh * quant::row_bytes(I), hvec.data(), I);
+                stats_.quant_gemv_rows++;
+            }
+            for (int hh = 0; hh < H; hh++) out[hh] += wsel[k] * yoe[hh];
+        }
     }
     return true;
 }
