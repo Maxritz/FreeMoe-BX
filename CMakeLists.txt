@@ -19,8 +19,11 @@ add_library(moefs_core STATIC
     src/prefetch/prefetch.cpp
     src/moe/router.cpp
     src/moe/moe_layer.cpp
+    src/gpu/vulkan_residency.cpp
+    src/gpu/vulkan_upload.cpp
 )
-target_include_directories(moefs_core PUBLIC include)
+target_include_directories(moefs_core PUBLIC include ${Vulkan_INCLUDE_DIRS})
+target_link_libraries(moefs_core PUBLIC ${Vulkan_LIBRARIES})
 
 add_executable(moefs-index tools/index/main.cpp)
 target_link_libraries(moefs-index moefs_core)
