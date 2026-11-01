@@ -37,6 +37,9 @@ target_link_libraries(moefs-inspect moefs_core)
 add_executable(moefs-bench tools/bench/main.cpp)
 target_link_libraries(moefs-bench moefs_core)
 
+add_executable(moefs-gputest tools/gputest/main.cpp)
+target_link_libraries(moefs-gputest moefs_core)
+
 add_executable(moefs-dbg tools/dbg/main.cpp)
 target_link_libraries(moefs-dbg moefs_core)
 

@@ -11,7 +11,7 @@
 FreeMoe is a self-contained model-construction system and demand-paged sparse-MoE runtime:
 
 - **Native core:** C++20, CMake. No mandatory PyTorch dependency in the core. Python appears only at the data-prep edge (§9).
-- **Platform:** Windows x64, verified with clang++ + Ninja. Vulkan 1.4 for GPU residency (AMD target class); ROCm out of scope today.
+- **Platform:** Windows x64, verified with clang++ + Ninja. Vulkan 1.4 for GPU residency (AMD target class); ROCm out of scope today. GPU dev host: **AMD Radeon RX 9070 XT** (RDNA4, driver 32.0.32014.0, Vulkan SDK 1.4).
 - **Brand-free product:** the model's architecture string is `freemoe`. Third-party arch tags (which appear verbatim inside foreign GGUF files) may be *matched at intake* by the ingest adapter, but never appear in FreeMoe identities, checkpoints, inference paths, or docs.
 - **Self-contained artifact goal:** weights + compute + memory + storage + knowledge + orchestration in one model, no external DB and no host tool execution at runtime.
 
@@ -27,7 +27,7 @@ Model budget: **~4 GB total** for the final FreeMoe model (§11).
 | Blob store (FMPB) | Future write-side format for checkpoints / export packaging | FUTURE — GATED (decided 2026-11-01, §10 D1) |
 | Training | Native C++ trainer, analytic backprop | IMPLEMENTED + VERIFIED (learning proven) |
 | Runtime I/O | Buffered + unbuffered overlapped reads; adaptive expert cache | IMPLEMENTED + TESTED |
-| GPU | Vulkan residency manager + staging-copy upload pipeline | IMPLEMENTED, BUILD-VERIFIED ONLY (no GPU on dev host) |
+| GPU | Vulkan residency manager + staging-copy upload pipeline | IMPLEMENTED, DEVICE-VERIFIED (RX 9070 XT smoke test) |
 | In-weights CPU | RISC-V control core + 4 matrix accelerators + DeltaNet unified state | DESIGN ONLY (§11) |
 | Knowledge store | Q8 DeltaNet-backed KV (~100 MB) | DESIGN ONLY |
 | Vision | Schema-level vision-encoder block + stub encoder | STUB IMPLEMENTED |
@@ -82,7 +82,8 @@ Evidence: `tests/unit/test_cache.cpp` (insert/pin/evict/budget behavior).
 - `VulkanResidencyManager` (`moefs/gpu/vulkan_residency.hpp`): `Init(device, phys)` → `Allocate(size, memory_type)` → `GpuAllocation{allocation_id, buffer, memory, offset, size}` → `Free(id)` → `GetStats()` → `Shutdown()`. Buffers via `vkCreateBuffer` + `vkAllocateMemory`. **Only allocate/free/stats exist — eviction and budget enforcement are future work** (do not claim otherwise).
 - `VulkanUploadManager` (`vulkan_upload.hpp`): staging-buffer copy path — create staging → map/memcpy → one-time command buffer `vkCmdCopyBuffer` → submit with fence → `IsComplete` poll / `Wait`. Tickets carry fence handles; id sequencing per upload.
 
-**Verification boundary: build-verified only.** The dev host has no discrete GPU; both components compile and link but have not executed against a driver. On-device validation (allocation, upload correctness, residency pressure) is an explicit gate before any GPU claim in benchmark results.
+**On-device status (RX 9070 XT, 2026-11-01):** `moefs-gputest` (manual target, not in ctest) exercises both managers against the real driver: device enumeration (`AMD Radeon RX 9070 XT`, discrete), queue family with graphics|compute, memory types (`device-local=0, host-visible=1`), 1 MiB device-local allocate/free/stats round-trip, and a 256-byte staging-copy upload whose device-local readback matches byte-for-byte after fence `Wait`. **Only allocate/free/stats exist — eviction and budget enforcement remain future work** (do not claim otherwise).
+Known debt: upload tickets own their staging buffer/fence and there is no ticket API to release them — they persist until process exit; reusable-pool cleanup is queued with the budget/eviction pass.
 
 ## 6. Sparse MoE execution
 
@@ -118,13 +119,14 @@ cmake --build build
 ctest --test-dir build      # 4/4: cache, gguf, adapter, sidecar
 ```
 
-Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`.
+Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`. Manual: `moefs-gputest` (on-device Vulkan smoke test, requires a discrete GPU).
 Doxygen: `cmake --build build --target docs` (inputs: `include/`, `src/`).
 Vendored fork: `llama.cpp/` sibling — `LLM_ARCH_FREEMOE` registered; temporary graph bridge until the standalone FreeMoe model loader.
 
 ## 10. Design-change log (decisions, newest first)
 
-1. **2026-11-01 — Blob store deferred (D1).** FMPB prototype reverted; storage today = read-only GGUF + sidecar. Blob store returns as a *gated future* format only for write-side checkpoint/export packaging. It is checkpoint infrastructure, not training.
+1. **2026-11-01 — On-device GPU validation (D8).** GPU host revealed: RX 9070 XT. New manual smoke target `moefs-gputest`; residency manager and upload pipeline verified on device (allocate/free/stats, staging-copy round-trip byte match); the "build-verified only" boundary is closed. Ticket-owned staging cleanup debt recorded.
+2. **2026-11-01 — Blob store deferred (D1).** FMPB prototype reverted; storage today = read-only GGUF + sidecar. Blob store returns as a *gated future* format only for write-side checkpoint/export packaging. It is checkpoint infrastructure, not training.
 2. **2026-11-01 — Brand-free policy (D2).** Product arch = `freemoe` everywhere; adapter split into FreeMoeAdapter/ExternalSourceAdapter; tokenizer script has no default model. Foreign arch names appear only as raw file-format identifiers matched at intake.
 3. **2026-11-01 — Unbuffered bench truth (D3).** `moefs-bench --io unbuffered` wired to `UnbufferedOverlappedReader`; both modes now report actually-executed bytes.
 4. **2026-11-01 — Trainer verified (D4).** Transformer analytic backprop fixed; learning demonstrated (loss 2.77→1.78 across the exact 200-step deterministic run); self-check + checkpoint gates added.
@@ -160,9 +162,9 @@ Status: **design only.** Nothing here is implemented; no component may be claime
 | 5 | Tiny training + resume | **PASSED** | `moefs-train` learning + checkpoint/resume |
 | 6 | Governor + MCP | PENDING | design-only |
 | 7 | Transformer training | **PASSED** | loss 2.77→1.78 (200 steps), self_check PASS |
-| 8 | MoE + Vulkan | PARTIAL | MoE layer executes on float weights; Vulkan compile-verified (no GPU); paging loop missing |
+| 8 | MoE + Vulkan | PARTIAL | MoE layer executes on float weights; **Vulkan residency + upload round-trip verified on RX 9070 XT** (`moefs-gputest`, 2026-11-01); expert paging loop + quantized GEMM missing |
 
-**Honest boundaries:** unverified-at-runtime items are residency/Upload managers + unbuffered reader tail behavior on exotic filesystems; intraday MoE GEMM is scalar+AVX (`freemoe/math.hpp`), quantized expert GEMM not started. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
+**Honest boundaries:** residency and upload managers are now device-verified (`moefs-gputest` on RX 9070 XT); still unverified-at-runtime: the end-to-end MoE paging loop, quantized expert GEMM (scalar+AVX `freemoe/math.hpp` exists, quantized path not started), and unbuffered-reader tail behavior on exotic filesystems. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
 
 ## 13. What happens next (pointer)
 
