@@ -1,0 +1,12 @@
+build/
+docs/doxygen/
+*.pdb
+*.lib
+*.obj
+*.exe
+*.ilk
+*.user
+CMakeCache.txt
+CMakeFiles/
+*.bin
+*.moefs

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="G:\bitnet\raj\llama.cpp\build\CMakeFiles\694186883b7ff0d3773b891836989f84\INSTALL_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{293981EA-2D18-35BF-A08A-2AC041D06B54}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

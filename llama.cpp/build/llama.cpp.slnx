@@ -1,0 +1,1056 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Solution>
+	<Configurations>
+		<BuildType Name="Debug"/>
+		<BuildType Name="Release"/>
+		<BuildType Name="MinSizeRel"/>
+		<BuildType Name="RelWithDebInfo"/>
+		<Platform Name="x64"/>
+	</Configurations>
+	<Project Path="vendor/cpp-httplib/cpp-httplib.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="52ed1132-d7a9-323c-a674-1bcb0a08ae8d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="ggml/src/ggml.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b5a162df-b340-3be7-9c2d-d8be6a44be2f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="ggml/src/ggml-base.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6cbeafbb-a098-3951-8f75-9bd36000ce91">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="ggml/src/ggml-cpu.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e6d00fde-a57b-3ad4-b5ec-d9bea6941336">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+	</Project>
+	<Project Path="src/llama.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="5ea3f906-1bf1-35db-8a7c-640a587539a4">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="app/llama-app.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9e00bdc0-33e9-3023-b030-c4ac2747ba93">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/batched-bench/llama-batched-bench-impl.vcxproj"/>
+		<BuildDependency Project="tools/llama-bench/llama-bench-impl.vcxproj"/>
+		<BuildDependency Project="tools/cli/llama-cli-impl.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/completion/llama-completion-impl.vcxproj"/>
+		<BuildDependency Project="tools/fit-params/llama-fit-params-impl.vcxproj"/>
+		<BuildDependency Project="tools/perplexity/llama-perplexity-impl.vcxproj"/>
+		<BuildDependency Project="tools/quantize/llama-quantize-impl.vcxproj"/>
+		<BuildDependency Project="tools/server/llama-server-impl.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+		<BuildDependency Project="tools/server/server-context.vcxproj"/>
+	</Project>
+	<Project Path="examples/batched/llama-batched.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0fe10443-602c-3a2f-8d8b-4a6529e2694f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/batched-bench/llama-batched-bench.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="322646fd-7d14-350c-bd73-e6af1511144d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/batched-bench/llama-batched-bench-impl.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/batched-bench/llama-batched-bench-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="28c9500c-0c27-314d-af62-e46fd611cdb9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/llama-bench/llama-bench.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="54fd6f29-909b-32a3-8db4-cf1f9cfd80e7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/llama-bench/llama-bench-impl.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/llama-bench/llama-bench-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="36d8dbfe-714b-3886-af30-0cdcdeb7bfc2">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/cli/llama-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="ec033180-4ff2-35cc-adef-8e528045c03b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/cli/llama-cli-impl.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/server/llama-server-impl.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+		<BuildDependency Project="tools/server/server-context.vcxproj"/>
+	</Project>
+	<Project Path="tools/cli/llama-cli-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="540966f6-6ab1-35ae-9055-50e5ed2106aa">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/server/llama-server-impl.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+		<BuildDependency Project="tools/server/server-context.vcxproj"/>
+	</Project>
+	<Project Path="common/llama-common.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b1f4755c-c407-36c3-a76e-866c6daa8be4">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="common/llama-common-base.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="769b4807-5943-39e5-9b08-e62b7dd06af7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="tools/completion/llama-completion.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6f312b12-238a-3993-9a0b-4a1205eebc10">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/completion/llama-completion-impl.vcxproj"/>
+	</Project>
+	<Project Path="tools/completion/llama-completion-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="3da5d5a4-b19a-3f57-b3f9-09352614dd26">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/convert-llama2c-to-ggml/llama-convert-llama2c-to-ggml.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="3212e263-c63f-3900-8276-04cc0986fb36">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/cvector-generator/llama-cvector-generator.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="42a6455e-1103-3eb7-9ffb-536cb64daf8a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/debug/llama-debug.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="074127b1-acdd-3d10-b31a-7d15b589a504">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/diffusion/llama-diffusion.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a927dbd1-4548-370a-8f36-d63410859c7f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/diffusion/llama-diffusion-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="756e17ad-09c0-3b98-be8a-7fc76a97bae9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="examples/diffusion/llama-diffusion.vcxproj"/>
+	</Project>
+	<Project Path="examples/diffusion-gemma-eval/llama-diffusion-gemma-eval.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="eb7b220b-165f-3dd9-89c2-74af17cb6dc3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+	</Project>
+	<Project Path="examples/diffusion-gemma-server/llama-diffusion-gemma-server.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="98a6af32-e7d1-3e02-8015-7227edb3b852">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+	</Project>
+	<Project Path="examples/diffusion-gemma-server/llama-diffusion-gemma-visual-server.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="60c00b40-7adf-3a4e-b4b2-c3b81ce576d3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="examples/diffusion/llama-diffusion.vcxproj"/>
+	</Project>
+	<Project Path="examples/embedding/llama-embedding.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="17d7e0c5-8308-3018-b011-463d7a9ef361">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/eval-callback/llama-eval-callback.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0a23d1e9-9ddd-3cb0-bdd8-b0dafae8ae89">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/export-lora/llama-export-lora.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bd8ff589-e2cb-3a30-ad25-0579a0adc1b2">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/training/llama-finetune.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0d9f253f-e30d-3f2c-989f-aef4c6e35354">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/fit-params/llama-fit-params.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b4505e3d-d267-3917-b930-3cfd98fc584b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/fit-params/llama-fit-params-impl.vcxproj"/>
+	</Project>
+	<Project Path="tools/fit-params/llama-fit-params-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="adfab6c4-71f0-34c2-b5a7-482294c142b7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-gemma3-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="645b9eea-a966-3934-b855-c9163a98d0f2">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="examples/gen-docs/llama-gen-docs.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0ebb26c0-315c-3e09-b1a8-718e96397208">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/gguf/llama-gguf.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="17e880a2-de6b-3a67-b366-4b2d1ea6754b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="examples/gguf-hash/llama-gguf-hash.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="34404b2e-ef9a-32f6-9150-0f3a8ccfe566">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="vendor/hash/vendor-hash.vcxproj"/>
+	</Project>
+	<Project Path="tools/gguf-split/llama-gguf-split.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9f11067a-a77f-3064-a278-6c37a828574a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/idle/llama-idle.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="78a51c3f-4452-3e53-bae3-19f81e6cba70">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/imatrix/llama-imatrix.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="94389ef5-3908-3971-861a-0049c6112552">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-llava-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="84968592-4ac9-3a1e-8cb4-10b61092ff29">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="examples/lookahead/llama-lookahead.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="83c59350-398c-30f4-82d1-4159acd6e528">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/lookup/llama-lookup.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c89ffec4-bf57-3d6f-8890-d40a3e5514a9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/lookup/llama-lookup-create.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bf5231c0-fc88-3274-be74-8ed270f24b74">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/lookup/llama-lookup-merge.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="8bb8054c-86d9-30fe-ad5e-782e878c3c59">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/lookup/llama-lookup-stats.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f12f8aef-687a-34e9-9833-3ac160bbc2c7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-minicpmv-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="adc5e15d-bd9d-321b-bd6c-5c1d48966a9a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-mtmd-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4d5b794a-ed51-3ae6-816a-0827e76fb589">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-mtmd-debug.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="97ca5421-d86e-3b11-acde-548d7cf5a9ef">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="examples/parallel/llama-parallel.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d09bf7eb-6bca-331f-8ace-67005f73ce2c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/passkey/llama-passkey.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f197e091-c8ea-39bc-b1b2-3cf9f1766cd8">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/perplexity/llama-perplexity.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="02452d75-b819-3ad3-a22f-223251dd1473">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/perplexity/llama-perplexity-impl.vcxproj"/>
+	</Project>
+	<Project Path="tools/perplexity/llama-perplexity-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fe795c7e-6dc7-3637-944d-726ea57c7ba0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="pocs/vdot/llama-q8dot.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="af2dc9c2-9abe-3e2c-a904-22cb6d0592f0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/quantize/llama-quantize.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="676b9a34-9f46-3342-a5a4-ce395d29c1df">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/quantize/llama-quantize-impl.vcxproj"/>
+	</Project>
+	<Project Path="tools/quantize/llama-quantize-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c4ddf2ed-86bb-3323-ac60-80c6bdbbdd20">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/llama-qwen2vl-cli.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="60520545-cba7-3762-8bf7-2bfc8d37daf1">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="tools/results/llama-results.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="041296e9-3773-3323-ad29-99890e6bc2bb">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/retrieval/llama-retrieval.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6a02518a-594a-351c-9d3d-6885d7ff7a3d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/server/llama-server.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a9fe7107-f12a-3dfd-97ff-37d262b9cde7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/server/llama-server-impl.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+		<BuildDependency Project="tools/server/server-context.vcxproj"/>
+	</Project>
+	<Project Path="tools/server/llama-server-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="867977ba-a0ef-3697-85af-98ad10576ea0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui-assets.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+		<BuildDependency Project="tools/server/server-context.vcxproj"/>
+	</Project>
+	<Project Path="examples/simple/llama-simple.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7d68563f-6969-3bed-a30e-36a0d3ae7c0e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+	</Project>
+	<Project Path="examples/simple-chat/llama-simple-chat.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="97b3c730-699d-3ef9-bbd9-c792c3a5547b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+	</Project>
+	<Project Path="examples/speculative/llama-speculative.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6bad178c-09ca-34de-ae9f-133925b7e777">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="examples/speculative-simple/llama-speculative-simple.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="2f951d78-64af-3dbf-adbe-6e62f183a1b1">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/tokenize/llama-tokenize.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d735be25-e6ea-3f7b-b8c4-e566cea7b4b3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/tts/llama-tts.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fc3fcbcd-b694-3728-8d14-fa757fa4d7a9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="tools/ui/llama-ui.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="570261ea-687c-393d-8ea0-140eeeca9b1f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="tools/ui/llama-ui-assets.vcxproj"/>
+	</Project>
+	<Project Path="tools/ui/llama-ui-assets.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="2557e1f5-e07a-3b93-9cb0-d5dd03d39ff7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="pocs/vdot/llama-vdot.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="cb16559d-1cee-3cc3-9ef4-324cc6d383f0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tools/mtmd/mtmd.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6e87d57a-be24-323b-b5c1-95d07045adee">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="vendor/hash/vendor-hash.vcxproj"/>
+	</Project>
+	<Project Path="tools/server/server-context.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="395a247a-8dfe-3fef-9837-c5020307effc">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-alloc.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f00dfae3-dc9a-34e3-a989-b16c7054d405">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-arg-parser.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a1529f17-33bb-3808-91c5-0090df2f9281">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-autorelease.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="41ba2e35-e2a3-3f6c-8bc6-cffaeb9ae2e7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-backend-ops.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b102e5c8-b9d7-37e5-8d27-ecab8666335d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-backend-sampler.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0ce46915-db93-3204-af96-8744b7ddec6a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-barrier.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="1a85d908-fbdb-3f29-8213-d061e4e9790e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-c.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a5866ac0-eaea-35d0-ba81-a7f08ffc70c3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-chat-analysis.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0ecb9d26-ba05-39ce-896f-330264a7e9b5">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-chat-auto-parser.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="ceaf31c3-88ef-3f91-bbad-ae2119ff43f7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-chat-peg-parser.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bf65960f-9b72-3964-a05a-db50a99fb928">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-chat-template.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="52f21134-a84f-3073-89ef-870373988840">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-col2im-1d.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b983c3e2-b3ec-38b4-9b4a-e1987d8408ff">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-conv-1d.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="74cb2e7a-05e8-3359-a0d6-509cf3ca4336">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-export-graph-ops.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="424c005a-eab1-30e1-8334-1729ae7c48da">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-flash-attn-bias.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="64d9c3bb-5a62-3df7-8015-2a39619a9392">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-flash-attn-generic-hash.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e0dcb171-3fa8-340d-9dbe-a3e1dc2b4d26">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-fusion.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b7743601-0f43-30e7-9bde-a5a1da109235">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-gelu-quick.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0bb43802-78dc-3720-988e-5bfd7a35aeb1">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-gguf.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d0acafdc-dcb8-3430-815e-6f477f78f36e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-jinja.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e25712f4-aa3b-3ac3-a2b5-2dad4d71f404">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-json-schema.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="5c23899e-630a-3c88-bfc6-42ceb8ebf7ef">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-llama-archs.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bd482ec7-0927-37fe-8f52-95755b0bd764">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-llama-context.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fe0a4c82-0115-342f-bec0-1311582aaad9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-log.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fdf2757c-281c-32b9-be12-9712464350db">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-model-load-cancel.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="3b3fb661-7c87-369f-a01e-002a64fd24e7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-model-resolution.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="ed4af7d6-3145-3a17-890a-dabd4004a308">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-mtmd-c-api.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="25dc190f-d16f-3fb3-b10e-6e25588d8bbc">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-mtmd-impl.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7cd17c2c-44fe-3e18-98b3-da22181f6867">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-opt.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="22c17d35-bdf3-381e-b77d-f145dddb30f7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-peg-parser.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9c878521-168b-3cdf-af76-2c8052f92cda">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-quantize-fns.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="00454c09-71ed-330c-a799-86e36e08e7df">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-quantize-perf.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="87ffea23-9f65-3533-a136-2a281dba325a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-rope.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f8e75548-1729-3c23-8609-048ecd4b623d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-speculative-rejection-sampling.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4023ae96-b7c1-3312-8be9-ce18286492f0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-thread-safety.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a7c4d9bd-3080-3ad8-a1db-2348e1233096">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-tiled-mulmat.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="77833238-665c-36fd-a6c0-2e5bcdf83c66">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+	</Project>
+	<Project Path="tests/test-tokenizer-0.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="8fd8ecaa-2d13-39ab-919c-855897725a40">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+		<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+		<BuildDependency Project="src/llama.vcxproj"/>
+		<BuildDependency Project="common/llama-common.vcxproj"/>
+		<BuildDependency Project="common/llama-common-base.vcxproj"/>
+	</Project>
+	<Project Path="vendor/hash/vendor-hash.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9f998c00-cb96-3baf-8bfa-87425f6a6a8c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Folder Name="/CMakePredefinedTargets/">
+		<Project Path="ALL_BUILD.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b8784885-9fe7-338f-a7b9-8f3b8e80746c" DefaultStartup="true">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<BuildDependency Project="vendor/cpp-httplib/cpp-httplib.vcxproj"/>
+			<BuildDependency Project="ggml/src/ggml.vcxproj"/>
+			<BuildDependency Project="ggml/src/ggml-base.vcxproj"/>
+			<BuildDependency Project="ggml/src/ggml-cpu.vcxproj"/>
+			<BuildDependency Project="src/llama.vcxproj"/>
+			<BuildDependency Project="app/llama-app.vcxproj"/>
+			<BuildDependency Project="examples/batched/llama-batched.vcxproj"/>
+			<BuildDependency Project="tools/batched-bench/llama-batched-bench.vcxproj"/>
+			<BuildDependency Project="tools/batched-bench/llama-batched-bench-impl.vcxproj"/>
+			<BuildDependency Project="tools/llama-bench/llama-bench.vcxproj"/>
+			<BuildDependency Project="tools/llama-bench/llama-bench-impl.vcxproj"/>
+			<BuildDependency Project="tools/cli/llama-cli.vcxproj"/>
+			<BuildDependency Project="tools/cli/llama-cli-impl.vcxproj"/>
+			<BuildDependency Project="common/llama-common.vcxproj"/>
+			<BuildDependency Project="common/llama-common-base.vcxproj"/>
+			<BuildDependency Project="tools/completion/llama-completion.vcxproj"/>
+			<BuildDependency Project="tools/completion/llama-completion-impl.vcxproj"/>
+			<BuildDependency Project="examples/convert-llama2c-to-ggml/llama-convert-llama2c-to-ggml.vcxproj"/>
+			<BuildDependency Project="tools/cvector-generator/llama-cvector-generator.vcxproj"/>
+			<BuildDependency Project="examples/debug/llama-debug.vcxproj"/>
+			<BuildDependency Project="examples/diffusion/llama-diffusion.vcxproj"/>
+			<BuildDependency Project="examples/diffusion/llama-diffusion-cli.vcxproj"/>
+			<BuildDependency Project="examples/diffusion-gemma-eval/llama-diffusion-gemma-eval.vcxproj"/>
+			<BuildDependency Project="examples/diffusion-gemma-server/llama-diffusion-gemma-server.vcxproj"/>
+			<BuildDependency Project="examples/diffusion-gemma-server/llama-diffusion-gemma-visual-server.vcxproj"/>
+			<BuildDependency Project="examples/embedding/llama-embedding.vcxproj"/>
+			<BuildDependency Project="examples/eval-callback/llama-eval-callback.vcxproj"/>
+			<BuildDependency Project="tools/export-lora/llama-export-lora.vcxproj"/>
+			<BuildDependency Project="examples/training/llama-finetune.vcxproj"/>
+			<BuildDependency Project="tools/fit-params/llama-fit-params.vcxproj"/>
+			<BuildDependency Project="tools/fit-params/llama-fit-params-impl.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-gemma3-cli.vcxproj"/>
+			<BuildDependency Project="examples/gen-docs/llama-gen-docs.vcxproj"/>
+			<BuildDependency Project="examples/gguf/llama-gguf.vcxproj"/>
+			<BuildDependency Project="examples/gguf-hash/llama-gguf-hash.vcxproj"/>
+			<BuildDependency Project="tools/gguf-split/llama-gguf-split.vcxproj"/>
+			<BuildDependency Project="examples/idle/llama-idle.vcxproj"/>
+			<BuildDependency Project="tools/imatrix/llama-imatrix.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-llava-cli.vcxproj"/>
+			<BuildDependency Project="examples/lookahead/llama-lookahead.vcxproj"/>
+			<BuildDependency Project="examples/lookup/llama-lookup.vcxproj"/>
+			<BuildDependency Project="examples/lookup/llama-lookup-create.vcxproj"/>
+			<BuildDependency Project="examples/lookup/llama-lookup-merge.vcxproj"/>
+			<BuildDependency Project="examples/lookup/llama-lookup-stats.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-minicpmv-cli.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-mtmd-cli.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-mtmd-debug.vcxproj"/>
+			<BuildDependency Project="examples/parallel/llama-parallel.vcxproj"/>
+			<BuildDependency Project="examples/passkey/llama-passkey.vcxproj"/>
+			<BuildDependency Project="tools/perplexity/llama-perplexity.vcxproj"/>
+			<BuildDependency Project="tools/perplexity/llama-perplexity-impl.vcxproj"/>
+			<BuildDependency Project="pocs/vdot/llama-q8dot.vcxproj"/>
+			<BuildDependency Project="tools/quantize/llama-quantize.vcxproj"/>
+			<BuildDependency Project="tools/quantize/llama-quantize-impl.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/llama-qwen2vl-cli.vcxproj"/>
+			<BuildDependency Project="tools/results/llama-results.vcxproj"/>
+			<BuildDependency Project="examples/retrieval/llama-retrieval.vcxproj"/>
+			<BuildDependency Project="tools/server/llama-server.vcxproj"/>
+			<BuildDependency Project="tools/server/llama-server-impl.vcxproj"/>
+			<BuildDependency Project="examples/simple/llama-simple.vcxproj"/>
+			<BuildDependency Project="examples/simple-chat/llama-simple-chat.vcxproj"/>
+			<BuildDependency Project="examples/speculative/llama-speculative.vcxproj"/>
+			<BuildDependency Project="examples/speculative-simple/llama-speculative-simple.vcxproj"/>
+			<BuildDependency Project="tools/tokenize/llama-tokenize.vcxproj"/>
+			<BuildDependency Project="tools/tts/llama-tts.vcxproj"/>
+			<BuildDependency Project="tools/ui/llama-ui.vcxproj"/>
+			<BuildDependency Project="tools/ui/llama-ui-assets.vcxproj"/>
+			<BuildDependency Project="pocs/vdot/llama-vdot.vcxproj"/>
+			<BuildDependency Project="tools/mtmd/mtmd.vcxproj"/>
+			<BuildDependency Project="tools/server/server-context.vcxproj"/>
+			<BuildDependency Project="tests/test-alloc.vcxproj"/>
+			<BuildDependency Project="tests/test-arg-parser.vcxproj"/>
+			<BuildDependency Project="tests/test-autorelease.vcxproj"/>
+			<BuildDependency Project="tests/test-backend-ops.vcxproj"/>
+			<BuildDependency Project="tests/test-backend-sampler.vcxproj"/>
+			<BuildDependency Project="tests/test-barrier.vcxproj"/>
+			<BuildDependency Project="tests/test-c.vcxproj"/>
+			<BuildDependency Project="tests/test-chat-analysis.vcxproj"/>
+			<BuildDependency Project="tests/test-chat-auto-parser.vcxproj"/>
+			<BuildDependency Project="tests/test-chat-peg-parser.vcxproj"/>
+			<BuildDependency Project="tests/test-chat-template.vcxproj"/>
+			<BuildDependency Project="tests/test-col2im-1d.vcxproj"/>
+			<BuildDependency Project="tests/test-conv-1d.vcxproj"/>
+			<BuildDependency Project="tests/test-export-graph-ops.vcxproj"/>
+			<BuildDependency Project="tests/test-flash-attn-bias.vcxproj"/>
+			<BuildDependency Project="tests/test-flash-attn-generic-hash.vcxproj"/>
+			<BuildDependency Project="tests/test-fusion.vcxproj"/>
+			<BuildDependency Project="tests/test-gelu-quick.vcxproj"/>
+			<BuildDependency Project="tests/test-gguf.vcxproj"/>
+			<BuildDependency Project="tests/test-jinja.vcxproj"/>
+			<BuildDependency Project="tests/test-json-schema.vcxproj"/>
+			<BuildDependency Project="tests/test-llama-archs.vcxproj"/>
+			<BuildDependency Project="tests/test-llama-context.vcxproj"/>
+			<BuildDependency Project="tests/test-log.vcxproj"/>
+			<BuildDependency Project="tests/test-model-load-cancel.vcxproj"/>
+			<BuildDependency Project="tests/test-model-resolution.vcxproj"/>
+			<BuildDependency Project="tests/test-mtmd-c-api.vcxproj"/>
+			<BuildDependency Project="tests/test-mtmd-impl.vcxproj"/>
+			<BuildDependency Project="tests/test-opt.vcxproj"/>
+			<BuildDependency Project="tests/test-peg-parser.vcxproj"/>
+			<BuildDependency Project="tests/test-quantize-fns.vcxproj"/>
+			<BuildDependency Project="tests/test-quantize-perf.vcxproj"/>
+			<BuildDependency Project="tests/test-rope.vcxproj"/>
+			<BuildDependency Project="tests/test-speculative-rejection-sampling.vcxproj"/>
+			<BuildDependency Project="tests/test-thread-safety.vcxproj"/>
+			<BuildDependency Project="tests/test-tiled-mulmat.vcxproj"/>
+			<BuildDependency Project="tests/test-tokenizer-0.vcxproj"/>
+			<BuildDependency Project="vendor/hash/vendor-hash.vcxproj"/>
+		</Project>
+		<Project Path="INSTALL.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9ea5399f-0e5a-375d-b606-128fdbff6cc2">
+			<BuildDependency Project="ALL_BUILD.vcxproj"/>
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+		<Project Path="RUN_TESTS.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="8ed8644d-7e1c-3419-861b-f443a00e9fd7">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+		<Project Path="ZERO_CHECK.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="cc335b83-99c2-306d-82b5-5c092572c16c"/>
+	</Folder>
+	<Folder Name="/CTestDashboardTargets/">
+		<Project Path="Continuous.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d0f0faf6-f65c-3bff-a4f5-78b3dba3e94d">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+		<Project Path="Experimental.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4fabb9f5-f1ae-3bf1-9218-ebb92fe150bc">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+		<Project Path="Nightly.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="632d7e10-f7d3-3fd3-bff1-a21bf484d79d">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+		<Project Path="NightlyMemoryCheck.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="ea384f23-5202-3180-bb0e-97cd1f1755b7">
+			<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+			<Build Solution="Debug|*" Project="false"/>
+			<Build Solution="Release|*" Project="false"/>
+			<Build Solution="MinSizeRel|*" Project="false"/>
+			<Build Solution="RelWithDebInfo|*" Project="false"/>
+		</Project>
+	</Folder>
+</Solution>

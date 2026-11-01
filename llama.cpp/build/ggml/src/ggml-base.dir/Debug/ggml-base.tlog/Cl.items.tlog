@@ -1,0 +1,9 @@
+G:\bitnet\raj\llama.cpp\ggml\src\ggml.c;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml.c.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml.cpp.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-alloc.c;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-alloc.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-backend.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-backend.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-backend-meta.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-backend-meta.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-opt.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-opt.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-threading.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-threading.obj
+G:\bitnet\raj\llama.cpp\ggml\src\ggml-quants.c;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\ggml-quants.obj
+G:\bitnet\raj\llama.cpp\ggml\src\gguf.cpp;G:\bitnet\raj\llama.cpp\build\ggml\src\ggml-base.dir\Debug\gguf.obj

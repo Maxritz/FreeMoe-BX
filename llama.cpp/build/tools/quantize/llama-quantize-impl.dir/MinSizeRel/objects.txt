@@ -1,0 +1,1 @@
+G:/bitnet/raj/llama.cpp/build/tools/quantize/llama-quantize-impl.dir/MinSizeRel/quantize.obj

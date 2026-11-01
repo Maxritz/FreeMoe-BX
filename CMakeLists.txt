@@ -1,0 +1,58 @@
+cmake_minimum_required(VERSION 3.16)
+project(moefs CXX)
+find_package(Vulkan REQUIRED)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(moefs_core STATIC
+    src/common/crc.cpp
+    src/common/sha256.cpp
+    src/gguf/gguf_reader.cpp
+    src/index/sidecar.cpp
+    src/storage/storage_reader.cpp
+    src/cache/cache.cpp
+    src/freemoe/tiny_train.cpp
+    src/freemoe/transformer_train.cpp
+    src/freemoe/math.cpp
+    src/freemoe/vision.cpp
+)
+target_include_directories(moefs_core PUBLIC include)
+
+add_executable(moefs-index tools/index/main.cpp)
+target_link_libraries(moefs-index moefs_core)
+
+add_executable(moefs-verify tools/verify/main.cpp)
+target_link_libraries(moefs-verify moefs_core)
+
+add_executable(moefs-inspect tools/inspect/main.cpp)
+target_link_libraries(moefs-inspect moefs_core)
+
+add_executable(moefs-bench tools/bench/main.cpp)
+target_link_libraries(moefs-bench moefs_core)
+
+add_executable(moefs-dbg tools/dbg/main.cpp)
+target_link_libraries(moefs-dbg moefs_core)
+
+add_executable(moefs-shatest tools/shatest/main.cpp)
+target_link_libraries(moefs-shatest moefs_core)
+
+# Doxygen documentation target
+find_package(Doxygen QUIET)
+if(DOXYGEN_FOUND)
+    add_custom_target(docs
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_SOURCE_DIR}/Doxyfile
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Generating Doxygen documentation"
+        VERBATIM)
+endif()
+
+add_executable(moefs-train tools/train/main.cpp)
+target_link_libraries(moefs-train moefs_core)
+
+add_executable(moefs-train-transformer tools/train_transformer/main.cpp)
+target_link_libraries(moefs-train-transformer moefs_core)
+
+enable_testing()
+add_executable(moefs_cache_test tests/unit/test_cache.cpp)
+target_link_libraries(moefs_cache_test moefs_core)
+add_test(NAME moefs_cache_test COMMAND moefs_cache_test)

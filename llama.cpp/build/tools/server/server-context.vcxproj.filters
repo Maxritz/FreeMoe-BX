@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-chat.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-task.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-queue.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-common.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-decision.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-context.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-realtime.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-stream.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-tools.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-mcp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="G:\bitnet\raj\llama.cpp\tools\server\server-schema.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-chat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-task.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-queue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-common.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-decision.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-context.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-realtime.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-stream.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-tools.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-mcp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="G:\bitnet\raj\llama.cpp\tools\server\server-schema.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="G:\bitnet\raj\llama.cpp\tools\server\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{8C193365-09C8-3B82-A52B-FB3349C98B44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{B21E3DE0-C307-312E-95D0-E720CB4DA819}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
