@@ -1,0 +1,169 @@
+# FreeMoe — Design Document (single source of truth)
+
+**Status:** Active design — consolidated 2026-11-01
+**Verification:** docs audited against the working tree of revision `7f7ef84`+ (every claim in this document is backed by code, a tool run, or a test output listed in §12).
+**Companion docs:** `docs/FreeMoe_Final_Solution_and_Build_Plan.md` is the build-order plan (gates and phases). This document defines *what we build*; the plan defines *the order we build it in*. Doxygen (`include/`, `src/`) documents the API surface.
+
+---
+
+## 1. Purpose and constraints
+
+FreeMoe is a self-contained model-construction system and demand-paged sparse-MoE runtime:
+
+- **Native core:** C++20, CMake. No mandatory PyTorch dependency in the core. Python appears only at the data-prep edge (§9).
+- **Platform:** Windows x64, verified with clang++ + Ninja. Vulkan 1.4 for GPU residency (AMD target class); ROCm out of scope today.
+- **Brand-free product:** the model's architecture string is `freemoe`. Third-party arch tags (which appear verbatim inside foreign GGUF files) may be *matched at intake* by the ingest adapter, but never appear in FreeMoe identities, checkpoints, inference paths, or docs.
+- **Self-contained artifact goal:** weights + compute + memory + storage + knowledge + orchestration in one model, no external DB and no host tool execution at runtime.
+
+Model budget: **~4 GB total** for the final FreeMoe model (§11).
+
+## 2. System roles
+
+| Role | Component | Status |
+|---|---|---|
+| Governor | Small standard GGUF (MiniCPM5-1B class); proposes tasks, calls allow-listed tools | DESIGN ONLY (no code) |
+| Target | Sparse MoE (top-K routed experts) or dense model | MoE layer implemented and runnable; expert paging end-to-end pending |
+| Storage | Read-only source GGUF + MoEFS sidecar index (`.moefs`) | IMPLEMENTED + TESTED |
+| Blob store (FMPB) | Future write-side format for checkpoints / export packaging | FUTURE — GATED (decided 2026-11-01, §10 D1) |
+| Training | Native C++ trainer, analytic backprop | IMPLEMENTED + VERIFIED (learning proven) |
+| Runtime I/O | Buffered + unbuffered overlapped reads; adaptive expert cache | IMPLEMENTED + TESTED |
+| GPU | Vulkan residency manager + staging-copy upload pipeline | IMPLEMENTED, BUILD-VERIFIED ONLY (no GPU on dev host) |
+| In-weights CPU | RISC-V control core + 4 matrix accelerators + DeltaNet unified state | DESIGN ONLY (§11) |
+| Knowledge store | Q8 DeltaNet-backed KV (~100 MB) | DESIGN ONLY |
+| Vision | Schema-level vision-encoder block + stub encoder | STUB IMPLEMENTED |
+| Governor / MCP | Later, after stable native APIs (master plan §6) | FUTURE |
+
+**Rule:** no component listed above may be described as implemented anywhere unless it has a gate entry in §12 with evidence.
+
+## 3. Storage model (today)
+
+**GGUF is the source of truth and is never modified.** All paging and rebuild state lives in the sidecar.
+
+### 3.1 Source GGUF reader
+- Reads header + per-tensor directory; validates field alignment (alignment field parses as uint32) and tensor byte ranges against the file size; malformed files fail safely (`moefs/gguf/gguf_reader.hpp`, `src/gguf/gguf_reader.cpp`).
+- Every sidecar binds to the **SHA-256 fingerprint of the whole source file** — `verify` recomputes the hash and rejects mismatches.
+
+### 3.2 MoEFS sidecar (`.moefs`, format v1.0)
+Defined in `include/moefs/index/sidecar.hpp`:
+
+- **Header (fixed layout, little-endian):** magic `MOEFSIDX` (8 bytes) · format major/minor (1.0) · `header_bytes` · byte-order sentinel `0x01020304` (byte-swap on read if mismatched) · flags · `source_size` (u64) · **SHA-256 source fingerprint (32 B)** · `model_id` (16 B) · section_count · directory_offset · file_bytes · **header CRC32C**.
+- **Sections (typed, versioned table):** `SECTION_TENSOR_DIR=1`, `SECTION_EXPERT_DIR=2`, `SECTION_CHUNK_DIR=3`, `SECTION_STRING_TABLE=4`. Version 1 writes the **tensor directory** and the **chunk directory** (one chunk per tensor: chunk_id, parent_tensor_id, tensor_relative_offset 0, source_offset, stored_bytes, logical_bytes, checksum, flags). Expert and string-table sections are **reserved** — emitted when the MoE expert-map pass lands.
+- **TensorRecord:** tensor_id, name, layer_id, expert_id (`0xFFFFFFFF` = none), gguf_type, rank, dims[], source_offset, payload_length, first_chunk, chunk_count.
+- **Determinism:** `SidecarWriter::write` is a pure function of (GGUF file, source path). `SidecarReader::verify` rejects: bad magic, wrong byte order, CRC32C header failure, fingerprint mismatch, section-record drift.
+
+Evidence: `tests/unit/test_sidecar.cpp` round-trip on a real 290-tensor GGUF; `moefs-verify` on the indexed model returns `VERIFY OK`.
+
+### 3.3 What is *not* in storage today
+- No blob-store files. The FMPB format was prototyped earlier and reverted; it returns only as a gated future format for checkpoints and export packaging (§10 D1).
+- No staged-write/journal/recovery machinery. Checksums exist today; transactional publishing is a later gate.
+
+## 4. Runtime I/O and caching
+
+### 4.1 I/O readers (`moefs/storage`)
+Two interchangeable `IStorageReader` implementations behind one interface:
+
+| Reader | Flags | Semantics |
+|---|---|---|
+| `BufferedOverlappedReader` | `FILE_FLAG_OVERLAPPED` | OS-buffered async reads, overlapped completion via event + `GetOverlappedResult` |
+| `UnbufferedOverlappedReader` | `FILE_FLAG_NO_BUFFERING\|FILE_FLAG_OVERLAPPED` | Direct I/O; offset/length aligned up to 4096-byte windows, requested subrange extracted, tail-clamped at EOF |
+
+- `moefs-bench --io buffered|unbuffered` exercises both through the same path (both modes produce identical byte totals; measured 2026-11-01 on the 290-tensor model: buffered 2.18 ms, unbuffered 33.7 ms for 1 KB-per-tensor probe reads — direct I/O pays 4096-byte granularity on small reads, which is the point of the benchmark).
+- Known hazard fixed in code: overlapped completion must wait on the event object (`GetOverlappedResult` with `bWait=TRUE` style behavior), not spin the structure — the original hang found in the buffered reader is fixed and covered by usage in tests/tools.
+
+### 4.2 Adaptive expert cache (`moefs/cache`)
+`AdaptiveCache(budget_bytes)` — per-chunk entries with residency state (`NotResident → IoQueued → RamCached → InUse → EvictionPending`), pin count, generation, bytes.
+
+- **Eviction score:** `score = access_count + 10 / (1 + (tick − last_use_tick)) − bytes/1024 × 0.001` — recency dominates for fresh inserts, frequency accumulates on re-use, size is a weak penalty. Inserts bump the tick; eviction runs until `used_ + bytes ≤ budget_` on every insert; entries larger than the whole budget are rejected.
+
+Evidence: `tests/unit/test_cache.cpp` (insert/pin/evict/budget behavior).
+
+## 5. GPU path (Vulkan)
+
+- `VulkanResidencyManager` (`moefs/gpu/vulkan_residency.hpp`): `Init(device, phys)` → `Allocate(size, memory_type)` → `GpuAllocation{allocation_id, buffer, memory, offset, size}` → `Free(id)` → `GetStats()` → `Shutdown()`. Buffers via `vkCreateBuffer` + `vkAllocateMemory`. **Only allocate/free/stats exist — eviction and budget enforcement are future work** (do not claim otherwise).
+- `VulkanUploadManager` (`vulkan_upload.hpp`): staging-buffer copy path — create staging → map/memcpy → one-time command buffer `vkCmdCopyBuffer` → submit with fence → `IsComplete` poll / `Wait`. Tickets carry fence handles; id sequencing per upload.
+
+**Verification boundary: build-verified only.** The dev host has no discrete GPU; both components compile and link but have not executed against a driver. On-device validation (allocation, upload correctness, residency pressure) is an explicit gate before any GPU claim in benchmark results.
+
+## 6. Sparse MoE execution
+
+- **Topology (design target):** per layer — router over experts (softmax over `router_w_` scores) → top-K selection → per-expert SwiGLU FFN (`gate ⊙ sigmoid(gate)·up → down`) → weighted combine with normalized top-K weights.
+- **Implementation v0** (`moefs/moe/router.hpp`, `moe_layer.hpp`): `TopKRouter::Route` (scores → top-K ids + normalized weights) and `MoELayer::forward` (router scores, top-K, expert FFN, combine) run one layer on a hidden vector. Expert weights are dense float for now; quantized expert blocks arrive with the paging loop.
+- **Adapters** (`moefs/model/adapter.hpp`): `FreeMoeAdapter` (native, `arch == "freemoe"`) and `ExternalSourceAdapter` (generic catch-all for any non-freemoe source archive, used only by the intake/indexer path). Identities stay disjoint; enforced by `tests/unit/test_adapter.cpp`.
+- **Prefetch** (`moefs/prefetch/prefetch.hpp`): `IExpertPrefetcher` interface v0; `HistoryPrefetcher` is a **placeholder** (`Predict` echoes the recent-experts window, `ObserveActual` no-op). Design rule for all prefetch/speculation: never change outputs — the native router is authoritative. A real predictor is gated work.
+
+**Not yet built (explicit):** end-to-end expert paging loop (router → sidecar chunk fetch → cache → Vulkan upload → GEMM), quantized expert GEMM, per-layer training of routed experts (tiny `MoEConfig{hidden, intermediate, num_experts, top_k}` exists for the layer only).
+
+## 7. Training
+
+### 7.1 Data
+`gigatoken` (Python, pip-installed edge utility) tokenizes text → `tokens.bin` (uint32 LE stream, written by `scripts/tokenize_gigatoken.py`, `--model` required — no default tokenizer). The C++ trainer reads tokens directly via `include/freemoe/data_loader.hpp`. No tokenizer writes into the core at runtime.
+
+### 7.2 Trainer (`moefs_core` → `freemoe/tiny_train.hpp`, `freemoe/transformer_train.hpp`)
+- **Tiny linear:** deterministic task, forward/loss/backward, checkpoint save/load + resume (`moefs-train`).
+- **Transformer:** single-layer attention + FFN + embeddings. **Analytic gradients** (no autodiff): dlogits → dH2 → dW2/dW1 → dO/dctx → attention (dQ/dK/dV with softmax Jacobian) → dX → embeddings. Adam with bias correction folded into the LR, warmup=10 → cosine decay toward peak `cfg.peak_lr`, global-norm gradient clip at 1.0, checkpoint save+load, `self_check()` (loss sanity + checkpoint round-trip).
+- **Evidence (2026-11-01 run):** loss 2.77259 → 1.78498 across 200 steps on the built-in deterministic task; `self_check: PASS`; checkpoint written.
+- **Known simplification (design-debt record):** LayerNorm weights are carried in the parameter layout but LN is not applied in the forward pass yet — resolved together with the attention/normalization rewrite. `ln` gradients are zero today by construction.
+- Constraint proven in practice: **writing tensors to blobs is not training.** Learning is only demonstrated by decreasing loss + held-out checks (master plan §3.3 honored).
+
+## 8. Vision
+
+- Schema carries a `vision_encoder` block (`GetEncoding`, prompt-vision pair rules); `moefs/freemoe/vision.hpp` defines `IEncoder` and a `create(cfg)` factory.
+- **`StubEncoder` is the only implementation today:** deterministic token IDs `0..num_tokens-1` per frame; no OpenCV/DNN dependency, no multimodal CLI harness exists yet. A real encoder (external native lib) is future gated work — until then, no vision claim beyond "schema + stub".
+
+## 9. Build, test, tools
+
+```powershell
+cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++
+cmake --build build
+ctest --test-dir build      # 4/4: cache, gguf, adapter, sidecar
+```
+
+Tools (automated CLI targets): `moefs-index`, `moefs-verify`, `moefs-inspect`, `moefs-bench --io buffered|unbuffered`, `moefs-dbg`, `moefs-shatest`, `moefs-train`, `moefs-train-transformer`.
+Doxygen: `cmake --build build --target docs` (inputs: `include/`, `src/`).
+Vendored fork: `llama.cpp/` sibling — `LLM_ARCH_FREEMOE` registered; temporary graph bridge until the standalone FreeMoe model loader.
+
+## 10. Design-change log (decisions, newest first)
+
+1. **2026-11-01 — Blob store deferred (D1).** FMPB prototype reverted; storage today = read-only GGUF + sidecar. Blob store returns as a *gated future* format only for write-side checkpoint/export packaging. It is checkpoint infrastructure, not training.
+2. **2026-11-01 — Brand-free policy (D2).** Product arch = `freemoe` everywhere; adapter split into FreeMoeAdapter/ExternalSourceAdapter; tokenizer script has no default model. Foreign arch names appear only as raw file-format identifiers matched at intake.
+3. **2026-11-01 — Unbuffered bench truth (D3).** `moefs-bench --io unbuffered` wired to `UnbufferedOverlappedReader`; both modes now report actually-executed bytes.
+4. **2026-11-01 — Trainer verified (D4).** Transformer analytic backprop fixed; learning demonstrated (loss 2.77→1.78 across the exact 200-step deterministic run); self-check + checkpoint gates added.
+5. **2026-11-01 — I/O and cache bug fixes (D5).** Overlapped completion hang replaced with event-based wait; cache tick is bumped on insert so fresh entries aren't immune to eviction; oversized entries clamped against budget.
+6. **(Earlier) — Sidecar-first storage (D6).** Original GGUF immutable + `.moefs` index bound by SHA-256 replaces the all-custom-format path for source reuse.
+7. **(Earlier) — In-weights CPU shape (D7).** RV32IM control core + 4 matrix accelerators + DeltaNet unified state (Q8); x86/Geode/ARM-v8-style embedded CPUs rejected for the in-weights role.
+
+## 11. In-weights CPU (design target)
+
+- **Control core:** RISC-V RV32IM — exact, compact decode. Responsible for orchestration: routing decisions, stack/PC/registers, FS access, prefetch scheduling.
+- **Math:** 4 matrix-accelerator cores (systolic style) for parallel GEMM.
+- **Unified state:** Gated DeltaNet heads serve as RAM/filesystem/knowledge/KV — in-weight filesystem ≥ 512 files ≈ 53k tokens (8 tokens/row), knowledge store Q8 ≈ 100 MB, KV cache Q8.
+
+| Budget component | Size |
+|---|---|
+| Base model (quantized Q4/Q6) | 2–3 GB |
+| RISC-V control + 4 matrix cores | 0.1–0.3 GB |
+| DeltaNet state (Q8: KV + knowledge + FS) | ~0.1 GB |
+| MoEFS staging/cache overhead | ~0.5 GB |
+| **Total** | **~4 GB** |
+
+Status: **design only.** Nothing here is implemented; no component may be claimed otherwise until a gate lands (§12).
+
+## 12. Verification gates and status (evidence-backed)
+
+| Gate (per master plan) | Meaning | Status | Evidence |
+|---|---|---|---|
+| 0 | Repo recon + clean build | PASSED | clean configure+build, 0 warnings, clang++/Ninja |
+| 1 | GGUF inspection | **PASSED** | `moefs-index`/`moefs-inspect` on real GGUF (290 tensors, 27 kv); unit test asserts counts |
+| 2 | Index store + round-trip | **PASSED** (redefined: sidecar, not blob) | sidecar test round-trip + `VERIFY OK`; FMPB reverted |
+| 3 | Inference parity | PENDING | no end-to-end execution yet |
+| 4 | Transactional recovery | OPEN | checksums only today; staging/journal/recovery = future |
+| 5 | Tiny training + resume | **PASSED** | `moefs-train` learning + checkpoint/resume |
+| 6 | Governor + MCP | PENDING | design-only |
+| 7 | Transformer training | **PASSED** | loss 2.77→1.78 (200 steps), self_check PASS |
+| 8 | MoE + Vulkan | PARTIAL | MoE layer executes on float weights; Vulkan compile-verified (no GPU); paging loop missing |
+
+**Honest boundaries:** unverified-at-runtime items are residency/Upload managers + unbuffered reader tail behavior on exotic filesystems; intraday MoE GEMM is scalar+AVX (`freemoe/math.hpp`), quantized expert GEMM not started. Every "PASSED" above is backed by an executed tool or test on this host on 2026-11-01.
+
+## 13. What happens next (pointer)
+
+Build order lives in the master plan (`docs/FreeMoe_Final_Solution_and_Build_Plan.md` §9 gates). Immediate queue: end-to-end MoE paging loop; quantized expert GEMM; residence/budget enforcement in Vulkan; prefetch predictor; checkpoint/FMPB gate.

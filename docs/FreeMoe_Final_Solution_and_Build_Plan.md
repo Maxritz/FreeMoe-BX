@@ -171,10 +171,7 @@ FreeMoe/
   CMakeLists.txt
   README.md
   docs/
-    FreeMOe_DRaft-2.md
-    BLOB_FORMAT.md
-    IMPLEMENTATION_GATES.md
-    RISKS_AND_BASELINES.md
+    FreeMoe_Design.md
   agent/
     CODING_AGENT_BRIEF.md
     PROJECT_RULES.md

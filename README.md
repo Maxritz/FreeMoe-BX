@@ -25,8 +25,7 @@ anywhere in the product — the model's own architecture string is `freemoe`.
 - **In-weights CPU:** RISC-V RV32IM control core + 4 matrix accelerators +
   DeltaNet FS — arithmetic carried inside the weights, no host tool
   execution at runtime.
-- **Vision:** schema-level vision-encoder block; OpenCV/DNN-backed stub
-  encoder registered in the multimodal harness.
+- **Vision:** schema-level vision-encoder block + stub encoder (deterministic IDs); real encoder is gated future work.
 
 ## Build (Windows x64, clang++)
 
@@ -50,10 +49,7 @@ ctest --test-dir build
 
 | Document | Role |
 |---|---|
-| [`docs/FreeMoe_Final_Solution_and_Build_Plan.md`](docs/FreeMoe_Final_Solution_and_Build_Plan.md) | **Master build plan** — gates, phases, build order |
-| [`docs/FreeMOe_DRaft-2.md`](docs/FreeMOe_DRaft-2.md) | System design spec — final architecture |
-| [`docs/BLOB_FORMAT.md`](docs/BLOB_FORMAT.md) | Blob/archive format notes |
-| [`docs/IMPLEMENTATION_GATES.md`](docs/IMPLEMENTATION_GATES.md) | Implementation gates |
-| [`docs/RISKS_AND_BASELINES.md`](docs/RISKS_AND_BASELINES.md) | Risks and baselines |
+| [`docs/FreeMoe_Design.md`](docs/FreeMoe_Design.md) | **Design — single source of truth** (architecture, formats, statuses, evidence) |
+| [`docs/FreeMoe_Final_Solution_and_Build_Plan.md`](docs/FreeMoe_Final_Solution_and_Build_Plan.md) | Master build plan — gates and build order |
 
 Doxygen: `cmake --build build --target docs`
