@@ -8,7 +8,8 @@
  * staging upload -> dequantize to scratch -> quant GEMV expert FFN -> weighted
  * combine. Chunk ids are ((layer * num_experts) + expert) * 3 + tensor.
  */
-#pragma once
+#ifndef MOEFS_PAGED_MOE_HPP
+#define MOEFS_PAGED_MOE_HPP
 #include "moefs/cache/cache.hpp"
 #include "moefs/common/crc.hpp"
 #include "moefs/gpu/vulkan_residency.hpp"
@@ -20,6 +21,8 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace moefs { namespace prefetch { class IExpertPrefetcher; } }
 
 namespace moefs { namespace moe {
 
@@ -75,6 +78,11 @@ struct PagedMoEStats {
     uint64_t gpu_evictions = 0;
     uint64_t vram_resident_bytes = 0;
     uint64_t runs_completed = 0;
+    // prefetch diagnostics (chunk_fetches includes prefetch fetches: they are
+    // real disk reads; prefetch_fetches duplicates the prefetch portion)
+    uint64_t prefetch_events = 0;   // experts warmed (partially or fully)
+    uint64_t prefetch_fetches = 0;  // chunk fetches issued by the prefetch hook
+    uint64_t prefetch_bytes_read = 0; // bytes the prefetch hook itself read from disk
 };
 
 class PagedMoERunner {
@@ -95,6 +103,15 @@ public:
     ComputeMode compute_mode() const { return compute_mode_; }
     /// fp32 scale of the last quantized expert-input vector (Int8 mode diagnostics).
     float last_x_scale() const { return last_x_scale_; }
+
+    /// Optional prefetch predictor. Contract: may warm the RAM cache, never
+    /// changes outputs. After each RunLayer the runner reports the actual
+    /// selection, asks for predictions of the next call of this layer, and
+    /// warm-fetches at most SetPrefetchMaxExperts unseen experts (default
+    /// cfg.top_k). Garbage/out-of-range predictions are ignored.
+    void SetPrefetcher(prefetch::IExpertPrefetcher* pf) { prefetcher_ = pf; }
+    void SetPrefetchMaxExperts(int n) { prefetch_max_experts_ = n < 0 ? 0 : n; }
+    int prefetch_max_experts() const { return prefetch_max_experts_; }
 
     /// x_in: [hidden] input; out: [hidden] combined top-K output for this layer.
     /// Returns false on data/CRC error; leaves out untouched.
@@ -118,6 +135,8 @@ private:
     };
 
     bool fetch_chunk(int layer, int expert, int tensor, std::vector<uint8_t>& out_bytes);
+    bool expert_resident(int layer, int expert) const; // all three gate/up/down chunks cached
+    void run_prefetch(int layer, const std::vector<int>& selected);
     void publish_to_gpu_if_enabled(uint64_t chunk_id, const std::vector<uint8_t>& bytes);
     void note_gpu_use(uint64_t chunk_id);
     void refresh_gpu_stats();
@@ -141,6 +160,10 @@ private:
     // compute mode
     ComputeMode compute_mode_ = ComputeMode::Fp32Dequant;
     float last_x_scale_ = 0.f;
+    // prefetch (raw pointer; lifetime owned by the caller, like the GPU hooks)
+    prefetch::IExpertPrefetcher* prefetcher_ = nullptr;
+    int prefetch_max_experts_ = 0;
 };
 
 } } // namespaces
+#endif // MOEFS_PAGED_MOE_HPP

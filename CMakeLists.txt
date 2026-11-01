@@ -95,3 +95,7 @@ add_test(NAME moefs_quant_int8_test COMMAND moefs_quant_int8_test)
 add_executable(moefs_sidecar_expert_test tests/unit/test_sidecar_expert.cpp)
 target_link_libraries(moefs_sidecar_expert_test moefs_core)
 add_test(NAME moefs_sidecar_expert_test COMMAND moefs_sidecar_expert_test)
+
+add_executable(moefs_prefetch_test tests/unit/test_prefetch.cpp)
+target_link_libraries(moefs_prefetch_test moefs_core)
+add_test(NAME moefs_prefetch_test COMMAND moefs_prefetch_test)

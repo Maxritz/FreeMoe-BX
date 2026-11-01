@@ -3,6 +3,7 @@
 // N iterations x layers: router -> top-K -> page faults -> RAM cache ->
 // CUDA-style staging upload under a VRAM residency budget -> quant GEMV FFN.
 #include "moefs/moe/paged_moe.hpp"
+#include "moefs/prefetch/prefetch.hpp"
 #include "moefs/quant/q8.hpp"
 #include <chrono>
 #include <cstring>
@@ -103,7 +104,8 @@ int main(int argc, char** argv) {
     int experts = 8, iters = 8, ram_kb = 128, vram_kb = 256, layers = 2;
     int hidden = 128, intermediate = 256; cfg.top_k = 2;
     std::string io_mode = "buffered";
-    bool no_gpu = false;    for (int i = 1; i < argc; i++) {
+    bool no_gpu = false, do_prefetch = false;
+    for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto val = [&]() -> const char* { return (i + 1 < argc) ? argv[++i] : ""; };
         if (a == "--experts") experts = atoi(val());
@@ -116,6 +118,7 @@ int main(int argc, char** argv) {
         else if (a == "--vram-kb") vram_kb = atoi(val());
         else if (a == "--io") io_mode = val();
         else if (a == "--no-gpu") no_gpu = true;
+        else if (a == "--prefetch") do_prefetch = true;
     }
     cfg.num_experts = experts; cfg.layers = layers; cfg.hidden = hidden; cfg.intermediate = intermediate;
 
@@ -157,6 +160,11 @@ int main(int argc, char** argv) {
     run.SetRamBudget((uint64_t)ram_kb * 1024);
     if (resid) run.EnableGpu(resid, upl, dl, hv);
 
+    // Output-invariant prefetch hook (v1 HistoryPrefetcher): observes routed
+    // selections and warms predicted next selections within the expert bound.
+    moefs::prefetch::HistoryPrefetcher pf;
+    if (do_prefetch) run.SetPrefetcher(&pf);
+
     // deterministic router weights
     {
         std::mt19937 rg(99);
@@ -166,9 +174,9 @@ int main(int argc, char** argv) {
         run.SetRouterWeights(rw);
     }
 
-    std::printf("blob=%llu B io=%s experts=%d hidden=%d inter=%d topk=%d layers=%d ram_budget=%dkb vram_budget=%dskb gpu=%s\n",
+    std::printf("blob=%llu B io=%s experts=%d hidden=%d inter=%d topk=%d layers=%d ram_budget=%dkb vram_budget=%dskb gpu=%s prefetch=%s\n",
                 (unsigned long long)blob_bytes, io_mode.c_str(), experts, hidden, intermediate,
-                cfg.top_k, layers, ram_kb, vram_kb, resid ? "on" : "off");
+                cfg.top_k, layers, ram_kb, vram_kb, resid ? "on" : "off", do_prefetch ? "on" : "off");
 
     auto t0 = std::chrono::high_resolution_clock::now();
     for (int it = 0; it < iters; it++) {
@@ -200,6 +208,12 @@ int main(int argc, char** argv) {
                 (unsigned long long)st.chunk_fetches, (unsigned long long)st.cache_hits,
                 (unsigned long long)st.ram_evictions);
     std::printf("  quant GEMV rows: %llu\n", (unsigned long long)st.quant_gemv_rows);
+    if (do_prefetch) {
+        std::printf("  prefetch: events=%llu fetches=%llu warm-bytes=%llu (demand=%llu B)\n",
+                    (unsigned long long)st.prefetch_events, (unsigned long long)st.prefetch_fetches,
+                    (unsigned long long)st.prefetch_bytes_read,
+                    (unsigned long long)(st.disk_bytes_read - st.prefetch_bytes_read));
+    }
     if (resid) {
         std::printf("  gpu allocs: %llu  gpu evictions: %llu  vram resident: %llu B / budget %dkb\n",
                     (unsigned long long)st.gpu_allocs, (unsigned long long)st.gpu_evictions,

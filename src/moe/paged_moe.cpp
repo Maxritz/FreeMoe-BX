@@ -1,4 +1,5 @@
 #include "moefs/moe/paged_moe.hpp"
+#include "moefs/prefetch/prefetch.hpp"
 #include "moefs/quant/q8.hpp"
 #include "moefs/storage/unbuffered_reader.hpp"
 #include <algorithm>
@@ -81,6 +82,7 @@ PagedMoERunner::PagedMoERunner(const PagedMoEConfig& cfg) : cfg_(cfg) {
     std::normal_distribution<float> d(0.f, 0.02f);
     router_w_.resize((size_t)cfg.layers * cfg.num_experts * cfg.hidden);
     for (auto& v : router_w_) v = d(g);
+    prefetch_max_experts_ = std::max(0, std::min(cfg.top_k, cfg.num_experts));
 }
 
 PagedMoERunner::~PagedMoERunner() { Close(); }
@@ -309,7 +311,64 @@ bool PagedMoERunner::RunLayer(const std::vector<float>& x_in, int layer, std::ve
             for (int hh = 0; hh < H; hh++) out[hh] += wsel[k] * yoe[hh];
         }
     }
+    // Prefetch hook (after compute: predictions must never touch this run's outputs).
+    if (prefetcher_) {
+        std::vector<int> chosen((size_t)use_k);
+        for (int k = 0; k < use_k; k++) chosen[(size_t)k] = ranked[k].second;
+        run_prefetch(layer, chosen);
+    }
     return true;
+}
+
+bool PagedMoERunner::expert_resident(int layer, int expert) const {
+    if (!ram_) return false;
+    for (int t = 0; t < 3; t++) {
+        uint64_t id = ((uint64_t)layer * cfg_.num_experts + expert) * 3 + t;
+        if (!ram_->find(id).has_value()) return false;
+    }
+    return true;
+}
+
+void PagedMoERunner::run_prefetch(int layer, const std::vector<int>& selected) {
+    prefetch::IExpertPrefetcher* pf = prefetcher_;
+    if (!pf || !ram_ || prefetch_max_experts_ <= 0) return;
+
+    // Observe what the router actually did (this anchors the next prediction).
+    std::vector<uint32_t> actual((size_t)selected.size());
+    for (size_t i = 0; i < selected.size(); i++) actual[i] = (uint32_t)selected[i];
+    pf->ObserveActual((uint32_t)layer, actual);
+
+    // Warm the predicted next selection of this layer, most confident first.
+    std::vector<prefetch::ExpertPrediction> preds = pf->Predict((uint32_t)layer);
+    std::sort(preds.begin(), preds.end(),
+              [](const prefetch::ExpertPrediction& a, const prefetch::ExpertPrediction& b) {
+                  return a.confidence > b.confidence;
+              });
+    const uint64_t kBase = (uint64_t)layer * (uint64_t)cfg_.num_experts;
+    uint64_t warmed = 0;
+    for (const auto& pr : preds) {
+        if (warmed >= (uint64_t)prefetch_max_experts_) break;
+        const uint32_t e = pr.expert_id;
+        if (e >= (uint32_t)cfg_.num_experts) continue; // hostile predictor: ignore out-of-range ids
+        bool is_selected = false;
+        for (int s : selected) if (s == (int)e) { is_selected = true; break; }
+        if (is_selected) continue; // chunks fetched on the demand path this run already
+        warmed++;
+        for (int t = 0; t < 3; t++) {
+            uint64_t id = (kBase + e) * 3 + t;
+            if (ram_->find(id).has_value()) {
+                note_gpu_use(id);
+                continue;
+            }
+            std::vector<uint8_t> scratch; // bytes go into the RAM cache inside fetch_chunk
+            if (fetch_chunk(layer, (int)e, t, scratch)) {
+                stats_.prefetch_fetches++;
+                stats_.prefetch_bytes_read += scratch.size();
+            }
+            // fetch failure (CRC/refusal) never fails the layer: hint only.
+        }
+        stats_.prefetch_events++;
+    }
 }
 
 } } // namespaces
