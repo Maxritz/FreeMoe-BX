@@ -171,7 +171,7 @@ FreeMoe/
   CMakeLists.txt
   README.md
   docs/
-    FINAL_SOLUTION.md
+    FreeMOe_DRaft-2.md
     BLOB_FORMAT.md
     IMPLEMENTATION_GATES.md
     RISKS_AND_BASELINES.md
