@@ -63,3 +63,11 @@ enable_testing()
 add_executable(moefs_cache_test tests/unit/test_cache.cpp)
 target_link_libraries(moefs_cache_test moefs_core)
 add_test(NAME moefs_cache_test COMMAND moefs_cache_test)
+
+add_executable(moefs_gguf_test tests/unit/test_gguf.cpp)
+target_link_libraries(moefs_gguf_test moefs_core)
+add_test(NAME moefs_gguf_test COMMAND moefs_gguf_test)
+
+add_executable(moefs_sidecar_test tests/unit/test_sidecar.cpp)
+target_link_libraries(moefs_sidecar_test moefs_core)
+add_test(NAME moefs_sidecar_test COMMAND moefs_sidecar_test)
